@@ -3,64 +3,493 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guardian Shield | Next-Gen Security</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Guardian Shield | Ultra Advanced HUD</title>
+    <style>
+        :root {
+            --bg-deep: #030712;
+            --neon-cyan: #06b6d4;
+            --neon-blue: #3b82f6;
+            --neon-purple: #8b5cf6;
+            --neon-pink: #ec4899;
+            --neon-emerald: #10b981;
+            --glass-bg: rgba(15, 23, 42, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: #f8fafc;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Animated Background Particles / Grid */
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: 
+                linear-gradient(rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 40px; }
+        }
+
+        /* Glowing Ambient Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.4;
+            animation: floatOrb 10s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 350px;
+            height: 350px;
+            background: var(--neon-cyan);
+            top: -100px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--neon-purple);
+            bottom: -150px;
+            right: -100px;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        /* Main Container & Glassmorphism Card */
+        .container {
+            width: 90%;
+            max-width: 800px;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        .hud-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5),
+                        0 0 30px rgba(6, 182, 212, 0.1);
+            position: relative;
+            overflow: hidden;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: cardEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes cardEntrance {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Scanline Overlay effect */
+        .hud-card::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Header Layout */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+        }
+
+        .title-group h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .title-group p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        /* Animated Radar / Shield Badge */
+        .shield-emblem {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(6,182,212,0.2) 0%, rgba(139,92,246,0.1) 70%);
+            border: 2px solid var(--neon-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+            animation: emblemPulse 3s infinite ease-in-out;
+        }
+
+        @keyframes emblemPulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(6, 182, 212, 0.3), inset 0 0 15px rgba(6, 182, 212, 0.2); }
+            50% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.6), inset 0 0 25px rgba(139, 92, 246, 0.4); }
+        }
+
+        .shield-emblem span {
+            font-size: 1.8rem;
+            animation: shieldFloat 2s infinite ease-in-out alternate;
+        }
+
+        @keyframes shieldFloat {
+            0% { transform: translateY(-2px); }
+            100% { transform: translateY(2px); }
+        }
+
+        /* Dashboard Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+            padding: 15px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(6, 182, 212, 0.05);
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-top: 6px;
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: var(--neon-cyan);
+            width: 85%;
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--neon-cyan);
+            animation: barGlow 2s infinite alternate;
+        }
+
+        @keyframes barGlow {
+            0% { filter: brightness(1); }
+            100% { filter: brightness(1.4); }
+        }
+
+        /* Terminal Console Output */
+        .terminal {
+            background: #020617;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            height: 110px;
+            overflow-y: hidden;
+            position: relative;
+            margin-bottom: 30px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+        }
+
+        .terminal::before {
+            content: "SECURE_TERMINAL_v4.2 // _";
+            display: block;
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        #terminalOutput {
+            line-height: 1.5;
+            word-break: break-all;
+        }
+
+        /* Interactive Controls */
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 180px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+            color: #0f172a;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(6, 182, 212, 0.7);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--neon-purple);
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Footer Status Bar */
+        .footer-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            font-size: 0.8rem;
+            color: #64748b;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 15px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--neon-emerald);
+            border-radius: 50%;
+            margin-right: 6px;
+            box-shadow: 0 0 8px var(--neon-emerald);
+            animation: blinkDot 1.5s infinite;
+        }
+
+        @keyframes blinkDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @media (max-width: 600px) {
+            .hud-card { padding: 20px; }
+            .header { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .shield-emblem { align-self: flex-end; margin-top: -55px; }
+        }
+    </style>
 </head>
 <body>
+
+    <div class="cyber-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
     <div class="container">
-        <div class="card" id="mainCard">
-            <div class="shield-icon">🛡️</div>
-            <h1>Guardian Shield</h1>
-            <p>Advanced cyber defense systems initialized and standing by for operational deployment.</p>
-            
-            <div class="output-box">
-                <span class="secret-text" id="secretText">STATUS: SYSTEM SECURE // DEPLOYING PROTOCOLS...</span>
+        <div class="hud-card" id="hudCard">
+            <div class="header">
+                <div class="title-group">
+                    <h1>Guardian Shield</h1>
+                    <p>Advanced Threat Defense & Quantum Mesh</p>
+                </div>
+                <div class="shield-emblem">
+                    <span>🛡️</span>
+                </div>
             </div>
 
-            <button class="action-btn" id="actionBtn" onclick="triggerScan()">Initiate Diagnostic</button>
-            <div class="badge" id="statusBadge">System Active</div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Defense Integrity</div>
+                    <div class="stat-value" id="integrityVal">99.98%</div>
+                    <div class="stat-bar"><div class="stat-bar-fill" id="integrityBar"></div></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Active Node Cluster</div>
+                    <div class="stat-value" id="nodeVal">Alpha-7 (Secured)</div>
+                    <div class="stat-bar"><div class="stat-bar-fill" style="width: 100%; background: var(--neon-purple);"></div></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Threats Neutralized</div>
+                    <div class="stat-value" id="threatVal">1,402</div>
+                    <div class="stat-bar"><div class="stat-bar-fill" style="width: 92%; background: var(--neon-emerald);"></div></div>
+                </div>
+            </div>
+
+            <div class="terminal">
+                <div id="terminalOutput">INITIALIZING GUARDIAN PROTOCOL v4.2... READY FOR COMMAND.</div>
+            </div>
+
+            <div class="control-panel">
+                <button class="btn btn-primary" onclick="runFullDiagnostic()">Initiate Deep Scan</button>
+                <button class="btn btn-secondary" onclick="toggleShieldOverload()">Shield Overload</button>
+            </div>
+
+            <div class="footer-status">
+                <div><span class="status-dot"></span><span id="footerText">SYSTEM SECURE // ALL PROTOCOLS ACTIVE</span></div>
+                <div id="clockDisplay">00:00:00</div>
+            </div>
         </div>
     </div>
 
     <script>
-        const secrets = [
-            "ENCRYPTION KEY: AES-256-GCM VERIFIED",
-            "THREAT MATRIX: ZERO ANOMALIES DETECTED",
-            "FIREWALL STATUS: MAXIMUM HARDENING ACTIVE",
-            "QUANTUM TUNNEL: SECURE // 0dB LOSS",
-            "DEFENSE PROTOCOL: SHIELD MATRIX ONLINE"
+        // Live Clock
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clockDisplay').innerText = now.toTimeString().split(' ')[0];
+        }, 1000);
+
+        const logs = [
+            "SCANNING SUBNET 192.168.1.0/24... 0 ANOMALIES FOUND.",
+            "QUANTUM ENCRYPTION KEY ROTATED SUCCESSFULLY.",
+            "FIREWALL REINFORCED WITH ADAPTIVE ML HEURISTICS.",
+            "PACKET INSPECTION COMPLETE: INTEGRITY 100%.",
+            "NEURAL SHIELD MATRIX SYNCHRONIZED ACROSS NODES."
         ];
 
-        let currentIndex = 0;
+        let logIndex = 0;
 
-        function triggerScan() {
-            const btn = document.getElementById('actionBtn');
-            const secretText = document.getElementById('secretText');
-            const badge = document.getElementById('statusBadge');
-            const card = document.getElementById('mainCard');
+        function typeWriterEffect(text, elementId, callback) {
+            const el = document.getElementById(elementId);
+            el.innerText = "";
+            let i = 0;
+            function typing() {
+                if (i < text.length) {
+                    el.innerText += text.charAt(i);
+                    i++;
+                    setTimeout(typing, 20);
+                } else if (callback) {
+                    callback();
+                }
+            }
+            typing();
+        }
 
-            btn.disabled = true;
-            btn.style.opacity = '0.7';
-            btn.innerText = 'Scanning...';
-            badge.innerText = 'Running Diagnostics';
-            badge.style.borderColor = '#c084fc';
-            badge.style.color = '#c084fc';
+        function runFullDiagnostic() {
+            const card = document.getElementById('hudCard');
+            const footerText = document.getElementById('footerText');
+            
+            card.style.boxShadow = '0 20px 50px rgba(0, 0, 0, 0.5), 0 0 50px rgba(6, 182, 212, 0.4)';
+            footerText.innerText = "RUNNING DEEP SYSTEM DIAGNOSTIC...";
 
-            // Brief flicker effect
-            secretText.style.opacity = '0';
+            typeWriterEffect("EXECUTING MULTI-LAYER VULNERABILITY ASSESSMENT...", "terminalOutput", () => {
+                setTimeout(() => {
+                    logIndex = (logIndex + 1) % logs.length;
+                    typeWriterEffect(logs[logIndex], "terminalOutput", () => {
+                        card.style.boxShadow = '0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(6, 182, 212, 0.1)';
+                        footerText.innerText = "SYSTEM SECURE // ALL PROTOCOLS ACTIVE";
+                        
+                        // Randomly bump threats
+                        let currentThreats = parseInt(document.getElementById('threatVal').innerText.replace(',', ''));
+                        document.getElementById('threatVal').innerText = (currentThreats + Math.floor(Math.random() * 3) + 1).toLocaleString();
+                    });
+                }, 800);
+            });
+        }
 
-            setTimeout(() => {
-                currentIndex = (currentIndex + 1) % secrets.length;
-                secretText.innerText = secrets[currentIndex];
-                secretText.style.opacity = '1';
-                
-                btn.disabled = false;
-                btn.style.opacity = '1';
-                btn.innerText = 'Initiate Diagnostic';
-                badge.innerText = 'System Secure';
-                badge.style.borderColor = '#38bdf8';
-                badge.style.color = '#38bdf8';
-            }, 600);
+        let isOverloaded = false;
+        function toggleShieldOverload() {
+            isOverloaded = !isOverloaded;
+            const card = document.getElementById('hudCard');
+            const footerText = document.getElementById('footerText');
+            const integrityBar = document.getElementById('integrityBar');
+            
+            if (isOverloaded) {
+                card.style.borderColor = 'var(--neon-pink)';
+                card.style.boxShadow = '0 0 60px rgba(236, 72, 153, 0.5)';
+                integrityBar.style.background = 'var(--neon-pink)';
+                footerText.innerText = "WARNING: MAXIMUM OVERLOAD SHIELD ENGAGED!";
+                typeWriterEffect("CRITICAL: HIGH ENERGY HARMONICS DETECTED. SHIELD OVERLOAD ACTIVE.", "terminalOutput");
+            } else {
+                card.style.borderColor = 'var(--glass-border)';
+                card.style.boxShadow = '0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(6, 182, 212, 0.1)';
+                integrityBar.style.background = 'var(--neon-cyan)';
+                footerText.innerText = "SYSTEM SECURE // ALL PROTOCOLS ACTIVE";
+                typeWriterEffect("SHIELD STABILIZED. RETURNING TO NORMAL OPERATIONAL PARAMETERS.", "terminalOutput");
+            }
         }
     </script>
 </body>

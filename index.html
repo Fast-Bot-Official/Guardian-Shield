@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardian Shield | Next-Gen Security</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card" id="mainCard">
+            <div class="shield-icon">🛡️</div>
+            <h1>Guardian Shield</h1>
+            <p>Advanced cyber defense systems initialized and standing by for operational deployment.</p>
+            
+            <div class="output-box">
+                <span class="secret-text" id="secretText">STATUS: SYSTEM SECURE // DEPLOYING PROTOCOLS...</span>
+            </div>
+
+            <button class="action-btn" id="actionBtn" onclick="triggerScan()">Initiate Diagnostic</button>
+            <div class="badge" id="statusBadge">System Active</div>
+        </div>
+    </div>
+
+    <script>
+        const secrets = [
+            "ENCRYPTION KEY: AES-256-GCM VERIFIED",
+            "THREAT MATRIX: ZERO ANOMALIES DETECTED",
+            "FIREWALL STATUS: MAXIMUM HARDENING ACTIVE",
+            "QUANTUM TUNNEL: SECURE // 0dB LOSS",
+            "DEFENSE PROTOCOL: SHIELD MATRIX ONLINE"
+        ];
+
+        let currentIndex = 0;
+
+        function triggerScan() {
+            const btn = document.getElementById('actionBtn');
+            const secretText = document.getElementById('secretText');
+            const badge = document.getElementById('statusBadge');
+            const card = document.getElementById('mainCard');
+
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+            btn.innerText = 'Scanning...';
+            badge.innerText = 'Running Diagnostics';
+            badge.style.borderColor = '#c084fc';
+            badge.style.color = '#c084fc';
+
+            // Brief flicker effect
+            secretText.style.opacity = '0';
+
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % secrets.length;
+                secretText.innerText = secrets[currentIndex];
+                secretText.style.opacity = '1';
+                
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.innerText = 'Initiate Diagnostic';
+                badge.innerText = 'System Secure';
+                badge.style.borderColor = '#38bdf8';
+                badge.style.color = '#38bdf8';
+            }, 600);
+        }
+    </script>
+</body>
+</html>

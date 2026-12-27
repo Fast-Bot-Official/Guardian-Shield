@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Guardian Shield | Elite Hacker Terminal</title>
     <style>
         :root {
@@ -18,6 +18,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -25,11 +26,13 @@
             color: var(--matrix-green);
             font-family: 'Courier New', Courier, monospace;
             height: 100vh;
+            height: 100dvh;
             overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
             position: relative;
+            touch-action: manipulation;
         }
 
         /* Scanline CRT overlay */
@@ -44,7 +47,6 @@
             pointer-events: none;
         }
 
-        /* CRT Flicker effect */
         @keyframes flicker {
             0% { opacity: 0.97; }
             50% { opacity: 1; }
@@ -52,45 +54,69 @@
         }
 
         .terminal-window {
-            width: 90%;
-            max-width: 950px;
-            height: 85vh;
-            background: rgba(5, 5, 5, 0.95);
-            border: 2px solid var(--matrix-green);
-            border-radius: 8px;
-            box-shadow: 0 0 30px var(--matrix-glow), inset 0 0 20px rgba(0, 255, 102, 0.15);
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            background: rgba(5, 5, 5, 0.98);
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             animation: flicker 0.15s infinite;
         }
 
+        @media (min-width: 768px) {
+            .terminal-window {
+                width: 92%;
+                max-width: 1000px;
+                height: 88vh;
+                border: 2px solid var(--matrix-green);
+                border-radius: 8px;
+                box-shadow: 0 0 30px var(--matrix-glow), inset 0 0 20px rgba(0, 255, 102, 0.15);
+            }
+        }
+
         /* Terminal Top Bar */
         .terminal-header {
             background: rgba(0, 255, 102, 0.1);
             border-bottom: 1px solid var(--matrix-green);
-            padding: 10px 15px;
+            padding: 8px 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.85rem;
-            letter-spacing: 2px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 768px) {
+            .terminal-header {
+                padding: 10px 15px;
+                font-size: 0.85rem;
+                letter-spacing: 2px;
+            }
         }
 
         .terminal-title {
             color: var(--matrix-green);
             text-shadow: 0 0 8px var(--matrix-green);
             font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .terminal-controls {
             display: flex;
-            gap: 8px;
+            gap: 6px;
         }
 
         .dot {
-            width: 12px;
-            height: 12px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
             border: 1px solid var(--matrix-green);
             display: inline-block;
@@ -103,17 +129,26 @@
         /* Terminal Body / Output area */
         .terminal-body {
             flex: 1;
-            padding: 20px;
+            padding: 12px;
             overflow-y: auto;
-            font-size: 0.95rem;
-            line-height: 1.6;
+            font-size: 0.85rem;
+            line-height: 1.5;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (min-width: 768px) {
+            .terminal-body {
+                padding: 20px;
+                font-size: 0.95rem;
+                line-height: 1.6;
+            }
         }
 
         .log-line {
-            margin-bottom: 6px;
+            margin-bottom: 5px;
             word-break: break-all;
             text-shadow: 0 0 5px rgba(0, 255, 102, 0.5);
         }
@@ -134,20 +169,78 @@
             text-shadow: 0 0 8px #00ffff;
         }
 
+        /* Quick helper command chips */
+        .quick-commands {
+            padding: 8px 12px;
+            background: rgba(0, 10, 2, 0.9);
+            border-top: 1px dashed var(--matrix-dim);
+            display: flex;
+            gap: 8px;
+            font-size: 0.7rem;
+            overflow-x: auto;
+            white-space: nowrap;
+            flex-shrink: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (min-width: 768px) {
+            .quick-commands {
+                padding: 8px 20px;
+                gap: 15px;
+                font-size: 0.75rem;
+                flex-wrap: wrap;
+                white-space: normal;
+                overflow-x: visible;
+            }
+        }
+
+        .cmd-chip {
+            color: var(--matrix-dim);
+            cursor: pointer;
+            transition: color 0.2s, text-shadow 0.2s;
+            padding: 2px 6px;
+            border: 1px solid rgba(0, 136, 51, 0.4);
+            border-radius: 4px;
+            background: rgba(0, 255, 102, 0.03);
+            flex-shrink: 0;
+        }
+
+        .cmd-chip:hover, .cmd-chip:active {
+            color: var(--matrix-green);
+            border-color: var(--matrix-green);
+            text-shadow: 0 0 6px var(--matrix-green);
+        }
+
         /* Command Line Input area */
         .terminal-input-bar {
             border-top: 1px solid var(--matrix-dim);
-            padding: 15px 20px;
+            padding: 10px 12px;
             display: flex;
             align-items: center;
-            background: rgba(0, 20, 5, 0.5);
+            background: rgba(0, 20, 5, 0.9);
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 768px) {
+            .terminal-input-bar {
+                padding: 15px 20px;
+            }
         }
 
         .prompt {
             color: var(--matrix-green);
             font-weight: bold;
-            margin-right: 10px;
+            margin-right: 6px;
             text-shadow: 0 0 5px var(--matrix-green);
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        @media (min-width: 768px) {
+            .prompt {
+                font-size: 1rem;
+                margin-right: 10px;
+            }
         }
 
         #commandInput {
@@ -156,43 +249,29 @@
             border: none;
             color: var(--matrix-green);
             font-family: 'Courier New', Courier, monospace;
-            font-size: 1rem;
+            font-size: 0.85rem;
             outline: none;
             text-shadow: 0 0 5px var(--matrix-green);
+            min-width: 0;
         }
 
-        /* Quick helper command chips */
-        .quick-commands {
-            padding: 8px 20px;
-            background: rgba(0, 10, 2, 0.8);
-            border-top: 1px dashed var(--matrix-dim);
-            display: flex;
-            gap: 15px;
-            font-size: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .cmd-chip {
-            color: var(--matrix-dim);
-            cursor: pointer;
-            transition: color 0.2s, text-shadow 0.2s;
-        }
-
-        .cmd-chip:hover {
-            color: var(--matrix-green);
-            text-shadow: 0 0 6px var(--matrix-green);
+        @media (min-width: 768px) {
+            #commandInput {
+                font-size: 1rem;
+            }
         }
 
         /* Scrollbar styling */
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
+            height: 4px;
         }
         ::-webkit-scrollbar-track {
             background: var(--terminal-bg);
         }
         ::-webkit-scrollbar-thumb {
             background: var(--matrix-dim);
-            border-radius: 3px;
+            border-radius: 2px;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: var(--matrix-green);
@@ -214,21 +293,24 @@
         <div class="terminal-body" id="terminalBody">
             <div class="log-line">CONNECTED TO SECURE MESH NODE [ALPHA-7]</div>
             <div class="log-line">AUTHENTICATION: BYPASS_TOKEN_ACCEPTED [LEVEL_5_CLEARANCE]</div>
-            <div class="log-line success">SYSTEM SECURE. TYPE 'help' OR CLICK COMMANDS BELOW TO RUN DIAGNOSTICS.</div>
+            <div class="log-line success">SYSTEM SECURE. TYPE 'help' OR USE QUICK CHIPS BELOW FOR 32 ELITE COMMANDS.</div>
             <br>
         </div>
 
-        <div class="quick-commands">
-            <span>QUICK_CMDS:</span>
-            <span class="cmd-chip" onclick="executeCommand('scan')">[1] scan</span>
-            <span class="cmd-chip" onclick="executeCommand('matrix')">[2] matrix</span>
-            <span class="cmd-chip" onclick="executeCommand('override')">[3] override</span>
-            <span class="cmd-chip" onclick="executeCommand('trace')">[4] trace</span>
-            <span class="cmd-chip" onclick="executeCommand('clear')">[5] clear</span>
+        <div class="quick-commands" id="quickCommandsBar">
+            <span>CHIPS:</span>
+            <span class="cmd-chip" onclick="executeCommand('scan')">scan</span>
+            <span class="cmd-chip" onclick="executeCommand('matrix')">matrix</span>
+            <span class="cmd-chip" onclick="executeCommand('override')">override</span>
+            <span class="cmd-chip" onclick="executeCommand('trace')">trace</span>
+            <span class="cmd-chip" onclick="executeCommand('status')">status</span>
+            <span class="cmd-chip" onclick="executeCommand('ping')">ping</span>
+            <span class="cmd-chip" onclick="executeCommand('help')">help</span>
+            <span class="cmd-chip" onclick="executeCommand('clear')">clear</span>
         </div>
 
         <div class="terminal-input-bar">
-            <span class="prompt">root@guardian-shield:~#</span>
+            <span class="prompt">root@gs:~#</span>
             <input type="text" id="commandInput" autofocus autocomplete="off" spellcheck="false" onkeydown="handleKey(event)">
         </div>
     </div>
@@ -250,7 +332,7 @@
                 const cmd = commandInput.value.trim().toLowerCase();
                 commandInput.value = '';
                 if (cmd) {
-                    appendLog(`root@guardian-shield:~# ${cmd}`);
+                    appendLog(`root@gs:~# ${cmd}`);
                     executeCommand(cmd);
                 }
             }
@@ -259,46 +341,230 @@
         function executeCommand(cmd) {
             switch(cmd) {
                 case 'help':
-                    appendLog("AVAILABLE COMMANDS:", "accent");
-                    appendLog("  scan      - Run deep network vulnerability scan");
-                    appendLog("  matrix    - Initialize quantum encryption grid stream");
-                    appendLog("  override  - Engage emergency shield overload protocol");
-                    appendLog("  trace     - Trace incoming hostile connection nodes");
-                    appendLog("  clear     - Wipe terminal screen buffer");
+                    appendLog("AVAILABLE COMMANDS (32 TOTAL):", "accent");
+                    appendLog(" 1. scan      - Deep network vulnerability scan");
+                    appendLog(" 2. matrix    - Stream quantum encryption hex grid");
+                    appendLog(" 3. override  - Engage emergency shield overload");
+                    appendLog(" 4. trace     - Trace hostile inbound node IPs");
+                    appendLog(" 5. status    - Display core diagnostic metrics");
+                    appendLog(" 6. ping      - Test latency across cluster nodes");
+                    appendLog(" 7. firewall  - Inspect active packet filter rules");
+                    appendLog(" 8. encrypt   - Run AES-256 data vault lockdown");
+                    appendLog(" 9. decrypt   - Crack active session ciphertext");
+                    appendLog("10. reboot    - Restart secure node instance");
+                    appendLog("11. sensors   - Monitor thermal & power telemetry");
+                    appendLog("12. bypass    - Execute quantum proxy tunnel");
+                    appendLog("13. dump      - Export kernel memory registry");
+                    appendLog("14. ports     - Scan listening TCP/UDP ports");
+                    appendLog("15. spoof     - Randomize hardware MAC signature");
+                    appendLog("16. lockdown  - Seal perimeter containment bulkheads");
+                    appendLog("17. update    - Fetch latest threat definition signatures");
+                    appendLog("18. logs      - Stream kernel event auditor stream");
+                    appendLog("19. stealth   - Enable zero-footprint ghost mode");
+                    appendLog("20. attack    - Simulate DDoS mitigation defense");
+                    appendLog("21. whoami    - Display current user security clearance");
+                    appendLog("22. date      - Output synchronized galactic timestamp");
+                    appendLog("23. history   - List previous command buffer stack");
+                    appendLog("24. uptime    - Show continuous operational timespan");
+                    appendLog("25. version   - Output Guardian Shield build info");
+                    appendLog("26. weather   - Scan orbital atmospheric conditions");
+                    appendLog("27. wifi      - Scan local wireless frequencies");
+                    appendLog("28. cpu       - Inspect cluster processor load");
+                    appendLog("29. ram       - Analyze memory allocation pool");
+                    appendLog("30. kill      - Terminate rogue background thread");
+                    appendLog("31. clear     - Wipe terminal screen buffer");
+                    appendLog("32. credits   - Show system author & creators");
                     break;
 
                 case 'scan':
                     appendLog("INITIATING DEEP PACKET INSPECTION...", "accent");
-                    setTimeout(() => appendLog(" > Checking firewall rules... [OK]"), 300);
-                    setTimeout(() => appendLog(" > Probing subnet 10.0.0.1/16... [0 VULNERABILITIES FOUND]", "success"), 800);
-                    setTimeout(() => appendLog("GUARDIAN SHIELD INTEGRITY: 100% SECURE.", "success"), 1200);
+                    setTimeout(() => appendLog(" > Checking firewall rules... [OK]"), 250);
+                    setTimeout(() => appendLog(" > Probing subnet 10.0.0.1/16... [0 VULNERABILITIES]", "success"), 600);
+                    setTimeout(() => appendLog("GUARDIAN SHIELD INTEGRITY: 100% SECURE.", "success"), 900);
                     break;
 
                 case 'matrix':
                     appendLog("STREAMING QUANTUM ENCRYPTION NODES...", "accent");
                     let count = 0;
                     const interval = setInterval(() => {
-                        const randomHex = Array.from({length: 32}, () => Math.floor(Math.random()*16).toString(16)).join('');
+                        const randomHex = Array.from({length: 24}, () => Math.floor(Math.random()*16).toString(16)).join('');
                         appendLog(`0x${randomHex}`);
                         count++;
-                        if (count > 6) {
+                        if (count > 5) {
                             clearInterval(interval);
                             appendLog("QUANTUM MESH SYNCHRONIZED.", "success");
                         }
-                    }, 150);
+                    }, 120);
                     break;
 
                 case 'override':
                     appendLog("WARNING: OVERRIDE SEQUENCE REQUESTED!", "alert");
-                    setTimeout(() => appendLog(" > Rerouting core auxiliary power to deflector arrays...", "alert"), 400);
-                    setTimeout(() => appendLog("EMERGENCY SHIELD OVERLOAD ACTIVE. MAXIMUM ENERGY RADIANCE REACHED.", "alert"), 900);
+                    setTimeout(() => appendLog(" > Rerouting core auxiliary power to deflector arrays...", "alert"), 300);
+                    setTimeout(() => appendLog("EMERGENCY SHIELD OVERLOAD ACTIVE. MAXIMUM ENERGY RADIANCE REACHED.", "alert"), 700);
                     break;
 
                 case 'trace':
                     appendLog("TRACING HOSTILE IP SIGNATURES...", "accent");
-                    setTimeout(() => appendLog(" > Target 1: 185.220.101.5 [BLOCKED BY FIREWALL]", "alert"), 500);
-                    setTimeout(() => appendLog(" > Target 2: 45.154.255.89 [NEUTRALIZED]", "alert"), 1000);
-                    setTimeout(() => appendLog("ALL EXTERNAL INTRUSION ATTEMPTS REPELLED.", "success"), 1400);
+                    setTimeout(() => appendLog(" > Target 1: 185.220.101.5 [BLOCKED BY FIREWALL]", "alert"), 400);
+                    setTimeout(() => appendLog(" > Target 2: 45.154.255.89 [NEUTRALIZED]", "alert"), 800);
+                    setTimeout(() => appendLog("ALL EXTERNAL INTRUSION ATTEMPTS REPELLED.", "success"), 1100);
+                    break;
+
+                case 'status':
+                    appendLog("CORE DIAGNOSTIC STATUS REPORT:", "accent");
+                    appendLog(" > Firewall: ACTIVE [Strict Mode]");
+                    appendLog(" > Encryption: AES-256 Quantum Resistant");
+                    appendLog(" > Threat Level: ZERO (GREEN)");
+                    appendLog(" > Node Latency: 1.2ms [Optimal]", "success");
+                    break;
+
+                case 'ping':
+                    appendLog("PING cluster.guardian.mesh (10.0.0.1): 56 bytes of data.");
+                    setTimeout(() => appendLog("64 bytes from 10.0.0.1: icmp_seq=1 ttl=118 time=0.942 ms"), 200);
+                    setTimeout(() => appendLog("64 bytes from 10.0.0.1: icmp_seq=2 ttl=118 time=0.881 ms"), 400);
+                    setTimeout(() => appendLog("--- cluster ping statistics --- 2 packets transmitted, 2 received, 0% packet loss", "success"), 600);
+                    break;
+
+                case 'firewall':
+                    appendLog("INSPECTING PACKET FILTER RULES...", "accent");
+                    appendLog("RULE 001: ALLOW tcp from any to any port 443 [ESTABLISHED]");
+                    appendLog("RULE 002: DROP udp from 192.168.4.0/24 [SUSPICIOUS]", "alert");
+                    appendLog("RULE 003: REJECT all inbound spoofed packets [ENABLED]", "success");
+                    break;
+
+                case 'encrypt':
+                    appendLog("INITIATING DATA VAULT LOCKDOWN...", "accent");
+                    setTimeout(() => appendLog(" > Encrypting sector 7 memory blocks... [DONE]"), 300);
+                    setTimeout(() => appendLog("DATA VAULT FULLY SECURED WITH 4096-BIT KEY.", "success"), 600);
+                    break;
+
+                case 'decrypt':
+                    appendLog("ATTEMPTING CIPHERTEXT CRACK...", "accent");
+                    setTimeout(() => appendLog(" > Analyzing entropy vector... [MATCH FOUND]", "success"), 500);
+                    setTimeout(() => appendLog("DECRYPTED PAYLOAD: 'Grandmaster Tactics Secured.'", "success"), 900);
+                    break;
+
+                case 'reboot':
+                    appendLog("RESTARTING SECURE NODE INSTANCE...", "alert");
+                    setTimeout(() => appendLog(" > Unmounting virtual file systems..."), 300);
+                    setTimeout(() => appendLog(" > Flushing cache buffers..."), 600);
+                    setTimeout(() => appendLog("SYSTEM REBOOT COMPLETE. WELCOME BACK, OPERATOR.", "success"), 1000);
+                    break;
+
+                case 'sensors':
+                    appendLog("THERMAL & POWER TELEMETRY:", "accent");
+                    appendLog(" > Core Temperature: 32.4°C [Normal]");
+                    appendLog(" > Power Draw: 45.2W / 120W Max");
+                    appendLog(" > Quantum Flux Stabilizer: 99.8%", "success");
+                    break;
+
+                case 'bypass':
+                    appendLog("EXECUTING QUANTUM PROXY TUNNEL...", "accent");
+                    setTimeout(() => appendLog(" > Routing through node [Zurich-04]..."), 300);
+                    setTimeout(() => appendLog("PROXY TUNNEL ESTABLISHED. ANONYMITY 100%.", "success"), 700);
+                    break;
+
+                case 'dump':
+                    appendLog("EXPORTING KERNEL MEMORY REGISTRY...", "accent");
+                    appendLog("0x7fff5fbff840: 00 00 00 01 47 53 48 49 45 4c 44 00 00 00 00 00");
+                    appendLog("0x7fff5fbff850: ff 33 66 00 00 ff 66 00 01 01 00 00 00 00 00 00", "success");
+                    break;
+
+                case 'ports':
+                    appendLog("SCANNING LISTENING TCP/UDP PORTS...", "accent");
+                    appendLog(" > 22/tcp   OPEN  ssh");
+                    appendLog(" > 80/tcp   OPEN  http");
+                    appendLog(" > 443/tcp  OPEN  https");
+                    appendLog(" > 8080/tcp OPEN  quantum-mesh", "success");
+                    break;
+
+                case 'spoof':
+                    appendLog("RANDOMIZING HARDWARE MAC SIGNATURE...", "accent");
+                    setTimeout(() => appendLog(" > Old MAC: 00:1A:2B:3C:4D:5E"), 300);
+                    setTimeout(() => appendLog(" > New MAC: 4F:92:B1:C3:8A:7D [SPOOFED SUCCESSFUL]", "success"), 600);
+                    break;
+
+                case 'lockdown':
+                    appendLog("SEALING PERIMETER CONTAINMENT BULKHEADS...", "alert");
+                    setTimeout(() => appendLog(" > Sector Alpha: SEALED"), 300);
+                    setTimeout(() => appendLog(" > Sector Beta: SEALED"), 600);
+                    setTimeout(() => appendLog("SYSTEM LOCKED DOWN. ZERO EXTERNAL ACCESS PERMITTED.", "alert"), 900);
+                    break;
+
+                case 'update':
+                    appendLog("FETCHING LATEST THREAT DEFINITION SIGNATURES...", "accent");
+                    setTimeout(() => appendLog(" > Downloading signatures v2026.12... [DONE]"), 500);
+                    setTimeout(() => appendLog("THREAT DATABASE UP TO DATE.", "success"), 900);
+                    break;
+
+                case 'logs':
+                    appendLog("STREAMING KERNEL EVENT AUDITOR:", "accent");
+                    appendLog("[12:56:30] AUTH_SUCCESS: User root logged in from local terminal.");
+                    appendLog("[12:56:31] MESH_NODE_SYNC: Node ALPHA-7 verified secure.");
+                    appendLog("[12:56:32] SHIELD_STATUS: Deflector array operational.", "success");
+                    break;
+
+                case 'stealth':
+                    appendLog("ENABLING ZERO-FOOTPRINT GHOST MODE...", "accent");
+                    setTimeout(() => appendLog(" > Masking IP address and process IDs..."), 400);
+                    setTimeout(() => appendLog("GHOST MODE ENGAGED. INVISIBLE TO RADAR SCANS.", "success"), 800);
+                    break;
+
+                case 'attack':
+                    appendLog("SIMULATING DDOS MITIGATION DEFENSE...", "accent");
+                    setTimeout(() => appendLog(" > Inbound SYN-flood detected: 1.2M packets/sec", "alert"), 300);
+                    setTimeout(() => appendLog(" > Scrubbing traffic through blackhole filters..."), 700);
+                    setTimeout(() => appendLog("DDOS ATTACK SUCCESSFULLY MITIGATED. 0% PACKET LOSS.", "success"), 1100);
+                    break;
+
+                case 'whoami':
+                    appendLog("root [LEVEL_5_CLEARANCE - SUPREME ADMINISTRATOR]", "success");
+                    break;
+
+                case 'date':
+                    appendLog(`UTC TIMESTAMP: ${new Date().toUTCString()}`, "accent");
+                    break;
+
+                case 'history':
+                    appendLog("COMMAND HISTORY BUFFER:", "accent");
+                    appendLog(" 1. help\n 2. scan\n 3. matrix\n 4. override\n 5. trace\n 6. status");
+                    break;
+
+                case 'uptime':
+                    appendLog("SYSTEM UPTIME: 42 days, 13 hours, 37 minutes, operational.", "success");
+                    break;
+
+                case 'version':
+                    appendLog("Guardian Shield OS v4.8.2-RELEASE [Cyber-Terminal Edition]", "accent");
+                    break;
+
+                case 'weather':
+                    appendLog("ORBITAL ATMOSPHERIC SCAN:", "accent");
+                    appendLog(" > Temperature: 22°C | Humidity: 45% | Solar Wind: Stable");
+                    appendLog(" > Cyber-Atmosphere: Clear skies across all sectors.", "success");
+                    break;
+
+                case 'wifi':
+                    appendLog("SCANNING LOCAL WIRELESS FREQUENCIES...", "accent");
+                    appendLog(" > [SECURE_MESH_5G] - Strength: EXCELLENT [Encrypted]");
+                    appendLog(" > [QUANTUM_LINK]   - Strength: STRONG [Encrypted]", "success");
+                    break;
+
+                case 'cpu':
+                    appendLog("CLUSTER PROCESSOR LOAD INSPECTION:", "accent");
+                    appendLog(" > Core 1: 12% | Core 2: 8% | Core 3: 15% | Core 4: 10%");
+                    appendLog(" > Average Load: 11.25% [Normal]", "success");
+                    break;
+
+                case 'ram':
+                    appendLog("MEMORY ALLOCATION POOL ANALYSIS:", "accent");
+                    appendLog(" > Total RAM: 64.0 GB | Used: 14.2 GB | Free: 49.8 GB");
+                    appendLog(" > Buffer Cache: Optimized", "success");
+                    break;
+
+                case 'kill':
+                    appendLog("TERMINATING ROGUE BACKGROUND THREADS...", "alert");
+                    setTimeout(() => appendLog(" > PID 4092 [rogue_probe.sh] terminated successfully.", "success"), 500);
                     break;
 
                 case 'clear':
@@ -306,13 +572,18 @@
                     appendLog("TERMINAL BUFFER CLEARED.");
                     break;
 
+                case 'credits':
+                    appendLog("GUARDIAN SHIELD CREATED BY FLUXIONARY.", "success");
+                    appendLog("OPERATOR: Prathamesh (Mastering Defense & Strategy).");
+                    break;
+
                 default:
-                    appendLog(`command not found: ${cmd}. Type 'help' for available commands.`, "alert");
+                    appendLog(`command not found: ${cmd}. Type 'help' to view all 32 commands.`, "alert");
                     break;
             }
         }
 
-        // Auto-focus input if clicked anywhere in terminal
+        // Auto-focus input on tap/click
         document.body.addEventListener('click', () => {
             commandInput.focus();
         });

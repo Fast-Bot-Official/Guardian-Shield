@@ -1045,9 +1045,15 @@
         let saveData = loadSave();
 
         // ============================================================
-        // AUDIO & HAPTICS
+        // AUDIO & BACKGROUND MUSIC SYNTH
         // ============================================================
         let audioCtx = null;
+        let bgmInterval = null;
+        let bgmStep = 0;
+
+        // Cyberpunk Arpeggio scale frequencies (C minor / synthwave vibe)
+        const BGM_NOTES = [130.81, 155.56, 174.61, 196.00, 233.08, 261.63, 311.13, 349.23];
+        const BGM_BASS = [65.41, 65.41, 77.78, 77.78, 58.27, 58.27, 65.41, 65.41];
 
         function ensureAudio() {
             if (!saveData.sfx) return null;
@@ -1087,6 +1093,41 @@
             }
         }
 
+        function startBgm() {
+            if (!saveData.sfx) return;
+            const ac = ensureAudio();
+            if (!ac) return;
+            if (bgmInterval) return; // already running
+
+            bgmStep = 0;
+            // 120ms per 16th note synth arpeggio pulse
+            bgmInterval = setInterval(() => {
+                if (!saveData.sfx) return;
+                const note = BGM_NOTES[bgmStep % BGM_NOTES.length];
+                const bass = BGM_BASS[Math.floor(bgmStep / 2) % BGM_BASS.length];
+
+                // Arpeggio lead pulse
+                playTone(note * 2, note * 2.02, 0.14, 'sawtooth', 0.035);
+                // Warm bass pulse on every beat
+                if (bgmStep % 2 === 0) {
+                    playTone(bass, bass * 0.98, 0.22, 'triangle', 0.05);
+                }
+                // Hi-hat / snare cyber tick on upbeat
+                if (bgmStep % 4 === 2) {
+                    playTone(800, 200, 0.04, 'square', 0.018);
+                }
+
+                bgmStep++;
+            }, 125);
+        }
+
+        function stopBgm() {
+            if (bgmInterval) {
+                clearInterval(bgmInterval);
+                bgmInterval = null;
+            }
+        }
+
         function sfxFlap() {
             playTone(300, 580, 0.09, 'triangle', 0.07);
         }
@@ -1102,8 +1143,9 @@
         }
 
         function sfxCrash() {
-            playTone(220, 42, 0.36, 'sawtooth', 0.12);
-            playTone(140, 35, 0.28, 'square', 0.07, 0.03);
+            playTone(220, 42, 0.42, 'sawtooth', 0.15);
+            playTone(140, 30, 0.35, 'square', 0.10, 0.03);
+            playTone(90, 20, 0.48, 'sawtooth', 0.12, 0.08);
         }
 
         function sfxClick() {
@@ -1275,7 +1317,6 @@
         // ============================================================
         // GAME STATE
         // ============================================================
-        // MENU | PLAYING | COUNTDOWN | PAUSED | GAMEOVER
         let gameState = 'MENU';
         let statsReturnTo = 'MENU';
         let score = 0;
@@ -1312,6 +1353,7 @@
 
         let pipes = [];
         let particles = [];
+        let debris = [];
         let shockwaves = [];
         let floatingTexts = [];
         let confetti = [];
@@ -1419,7 +1461,7 @@
         }
 
         // ============================================================
-        // VISUAL EFFECTS & MILESTONES
+        // VISUAL EFFECTS & CRASH ANIMATIONS
         // ============================================================
         function flashScreen(color = 'rgba(0,240,255,0.28)', ms = 140) {
             screenFlash.style.background = `radial-gradient(circle, ${color}, transparent 72%)`;
@@ -1468,6 +1510,37 @@
             }
         }
 
+        function spawnRealisticCrashDebris(x, y, diffColor) {
+            debris = [];
+            const count = 16;
+            const parts = [
+                { w: 14, h: 8, col: '#ffffff' },
+                { w: 10, h: 10, col: diffColor },
+                { w: 18, h: 5, col: '#ff007f' },
+                { w: 8, h: 12, col: '#f4ee00' },
+                { w: 12, h: 6, col: '#00f0ff' }
+            ];
+
+            for (let i = 0; i < count; i++) {
+                const p = parts[i % parts.length];
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+                const spd = 120 + Math.random() * 260;
+                debris.push({
+                    x, y,
+                    w: p.w * (0.8 + Math.random() * 0.5),
+                    h: p.h * (0.8 + Math.random() * 0.5),
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd - 90,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 16,
+                    color: p.col,
+                    gravity: 680,
+                    life: 0,
+                    maxLife: 0.9 + Math.random() * 0.6
+                });
+            }
+        }
+
         function spawnConfetti(count = 48) {
             const palette = ['#00f0ff', '#ff007f', '#f4ee00', '#00ff9d', '#a855f7', '#ff8a00', '#ffffff'];
             for (let i = 0; i < count; i++) {
@@ -1489,13 +1562,11 @@
         }
 
         function triggerMilestone(ms) {
-            // Save milestone badge
             if (MILESTONES.some(m => m.score === ms.score) && !saveData.unlockedMilestones.includes(ms.score)) {
                 saveData.unlockedMilestones.push(ms.score);
                 persistSave();
             }
 
-            // Re-trigger banner animation cleanly
             msTag.textContent = `MILESTONE ${ms.score} UNLOCKED`;
             msTitle.textContent = `${ms.icon} ${ms.title}!`;
             milestoneBanner.style.borderColor = ms.color;
@@ -1504,7 +1575,6 @@
             void milestoneBanner.offsetWidth;
             milestoneBanner.classList.add('show');
 
-            // Canvas celebrations
             spawnShockwave(bird.x, bird.y, ms.color, 260, 5);
             spawnShockwave(bird.x, bird.y, '#ffffff', 175, 2.5);
             spawnBurst(bird.x, bird.y, 26, ms.color, 300, 5);
@@ -1531,6 +1601,7 @@
         // ============================================================
         function startGame() {
             ensureAudio();
+            startBgm();
             sfxClick();
             vibrate(14);
             isDying = false;
@@ -1545,6 +1616,7 @@
 
             pipes = [];
             particles = [];
+            debris = [];
             shockwaves = [];
             floatingTexts = [];
             confetti = [];
@@ -1566,13 +1638,13 @@
             showOnlyOverlay(null);
 
             gameState = 'PLAYING';
-            // Give an inviting initial hop so the player starts airborne
             bird.velocity = getDiff().lift * 0.68;
             spawnBurst(bird.x - 16, bird.y + 4, 8, getDiff().color, 130, 3.5);
         }
 
         function pauseGame() {
             if (gameState !== 'PLAYING' && gameState !== 'COUNTDOWN') return;
+            stopBgm();
             sfxClick();
             vibrate(10);
             countdownOverlay.classList.add('hidden');
@@ -1586,6 +1658,7 @@
 
         function beginResume() {
             if (gameState !== 'PAUSED') return;
+            startBgm();
             sfxClick();
             vibrate(10);
             showOnlyOverlay(null);
@@ -1596,11 +1669,13 @@
         }
 
         function returnToMenu() {
+            stopBgm();
             sfxClick();
             isDying = false;
             gameState = 'MENU';
             pipes = [];
             particles = [];
+            debris = [];
             confetti = [];
             shockwaves = [];
             floatingTexts = [];
@@ -1619,16 +1694,18 @@
         function triggerCrash() {
             if (isDying || gameState !== 'PLAYING') return;
             isDying = true;
-            deathDelayTimer = 0.58;
-            hitFlashTimer = 0.16;
+            stopBgm();
+            deathDelayTimer = 0.65;
+            hitFlashTimer = 0.22;
 
             sfxCrash();
-            vibrate([45, 35, 70]);
-            flashScreen('rgba(255,46,85,0.45)', 220);
-            addShake(14, 0.45);
-            spawnShockwave(bird.x, bird.y, '#ff2e55', 220, 5);
-            spawnBurst(bird.x, bird.y, 34, '#ff2e55', 340, 5.5);
-            spawnBurst(bird.x, bird.y, 18, '#f4ee00', 230, 4);
+            vibrate([60, 45, 90, 40]);
+            flashScreen('rgba(255,46,85,0.55)', 260);
+            addShake(18, 0.52);
+            spawnShockwave(bird.x, bird.y, '#ff2e55', 260, 6);
+            spawnBurst(bird.x, bird.y, 42, '#ff2e55', 380, 6);
+            spawnBurst(bird.x, bird.y, 22, '#f4ee00', 260, 4.5);
+            spawnRealisticCrashDebris(bird.x, bird.y, getDiff().color);
         }
 
         function finalizeGameOver() {
@@ -1669,7 +1746,6 @@
             sfxFlap();
             vibrate(15);
 
-            // Thruster particles
             const diffColor = getDiff().color;
             for (let i = 0; i < 8; i++) {
                 particles.push({
@@ -1719,12 +1795,10 @@
                 ? 110
                 : (gameState === 'PLAYING' && !isDying ? diff.speed + Math.min(180, score * diff.speedGain) : 0);
 
-            // Screen shake
             if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
             if (hitFlashTimer > 0) hitFlashTimer = Math.max(0, hitFlashTimer - dt);
             if (milestoneGlowTimer > 0) milestoneGlowTimer = Math.max(0, milestoneGlowTimer - dt);
 
-            // Scroll world backgrounds
             if (gameState !== 'PAUSED' && gameState !== 'COUNTDOWN') {
                 gridScroll = (gridScroll + activeSpeed * 0.65 * dt) % 44;
 
@@ -1758,7 +1832,6 @@
                 });
             }
 
-            // Countdown state
             if (gameState === 'COUNTDOWN') {
                 countdownTimer -= dt;
                 const displayVal = Math.max(1, Math.ceil(countdownTimer / 0.7));
@@ -1778,7 +1851,6 @@
                 return;
             }
 
-            // Menu idle floating drone animation
             if (gameState === 'MENU') {
                 bird.y = height * 0.44 + Math.sin(worldTime * 3.1) * 16;
                 bird.rotation = Math.sin(worldTime * 3.1 + 0.7) * 0.14;
@@ -1792,27 +1864,23 @@
                 return;
             }
 
-            // Paused freezes simulation
             if (gameState === 'PAUSED') return;
 
-            // Update visual FX even during death delay / game over
             updateFX(dt);
 
             if (gameState === 'GAMEOVER') return;
 
-            // Dying slow-mo tumble
             if (isDying) {
                 deathDelayTimer -= dt;
-                bird.velocity += diff.gravity * 0.75 * dt;
+                bird.velocity += diff.gravity * 0.9 * dt;
                 bird.y = Math.min(height - groundHeight - bird.radius, bird.y + bird.velocity * dt);
-                bird.rotation += dt * 9;
+                bird.rotation += dt * 14;
                 if (deathDelayTimer <= 0) {
                     finalizeGameOver();
                 }
                 return;
             }
 
-            // Active flight physics
             bird.velocity += diff.gravity * dt;
             bird.y += bird.velocity * dt;
             bird.wingPhase += dt * (bird.flapPulse > 0.2 ? 24 : 12);
@@ -1820,7 +1888,6 @@
             const targetRot = Math.max(-0.52, Math.min(1.05, bird.velocity / 520));
             bird.rotation += (targetRot - bird.rotation) * Math.min(1, dt * 12);
 
-            // Drone ribbon trail
             bird.trail.unshift({ x: bird.x - 10, y: bird.y, life: 0 });
             if (bird.trail.length > 22) bird.trail.pop();
             bird.trail.forEach(t => {
@@ -1828,7 +1895,6 @@
                 t.life += dt;
             });
 
-            // Ceiling clamp & floor crash
             if (bird.y - bird.radius < 0) {
                 bird.y = bird.radius;
                 if (bird.velocity < 0) bird.velocity = 0;
@@ -1839,7 +1905,6 @@
                 return;
             }
 
-            // Pipe spawning
             spawnTimer -= dt;
             if (spawnTimer <= 0) {
                 spawnPipe();
@@ -1847,7 +1912,6 @@
                 spawnTimer = diff.spawnInterval * speedFactor;
             }
 
-            // Pipes update & collision
             const hitRadius = bird.radius * 0.78;
             for (let i = pipes.length - 1; i >= 0; i--) {
                 const p = pipes[i];
@@ -1858,7 +1922,6 @@
                     p.top = p.baseTop + Math.sin(worldTime * p.moveSpeed + p.movePhase) * p.moveAmp;
                 }
 
-                // Collision check (circle vs AABB)
                 const withinX = bird.x + hitRadius > p.x && bird.x - hitRadius < p.x + p.w;
                 if (withinX) {
                     const hitTop = bird.y - hitRadius < p.top;
@@ -1869,7 +1932,6 @@
                     }
                 }
 
-                // Scoring
                 if (!p.passed && p.x + p.w < bird.x) {
                     p.passed = true;
                     p.passFlash = 1;
@@ -1892,7 +1954,6 @@
                         }
                     }
 
-                    // Milestone check
                     const exactMs = MILESTONES.find(m => m.score === score);
                     if (exactMs) {
                         triggerMilestone(exactMs);
@@ -1920,6 +1981,20 @@
                 pt.vy += pt.gravity * dt;
                 pt.x += pt.vx * dt;
                 pt.y += pt.vy * dt;
+            }
+
+            for (let i = debris.length - 1; i >= 0; i--) {
+                const d = debris[i];
+                d.life += dt;
+                if (d.life >= d.maxLife) {
+                    debris.splice(i, 1);
+                    continue;
+                }
+                d.vy += d.gravity * dt;
+                d.vx *= 0.98;
+                d.x += d.vx * dt;
+                d.y += d.vy * dt;
+                d.rot += d.vrot * dt;
             }
 
             for (let i = shockwaves.length - 1; i >= 0; i--) {
@@ -1959,15 +2034,13 @@
             const diff = getDiff();
             ctx.save();
 
-            // Apply screen shake
             if (shakeTime > 0) {
-                const intensity = shakeMag * (shakeTime / 0.45);
+                const intensity = shakeMag * (shakeTime / 0.52);
                 const sx = (Math.random() - 0.5) * 2 * intensity;
                 const sy = (Math.random() - 0.5) * 2 * intensity;
                 ctx.translate(sx, sy);
             }
 
-            // Sky Gradient
             const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
             skyGrad.addColorStop(0, '#040514');
             skyGrad.addColorStop(0.55, '#0b1030');
@@ -1975,7 +2048,6 @@
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, width, height);
 
-            // Ambient synthwave sun/halo on horizon
             const sunY = height - groundHeight - height * 0.12;
             const sunR = Math.min(width, height) * 0.22;
             const sunGrad = ctx.createRadialGradient(width * 0.62, sunY, sunR * 0.1, width * 0.62, sunY, sunR * 1.45);
@@ -1987,7 +2059,6 @@
             ctx.arc(width * 0.62, sunY, sunR * 1.45, 0, Math.PI * 2);
             ctx.fill();
 
-            // Stars
             stars.forEach(s => {
                 const tw = 0.45 + 0.55 * Math.sin(worldTime * 2.5 + s.phase);
                 ctx.fillStyle = `rgba(210, 245, 255, ${tw * 0.75})`;
@@ -1996,7 +2067,6 @@
                 ctx.fill();
             });
 
-            // Milestone ambient aura tint
             if (milestoneGlowTimer > 0) {
                 const a = Math.min(0.28, milestoneGlowTimer * 0.25);
                 ctx.fillStyle = milestoneGlowColor;
@@ -2005,7 +2075,6 @@
                 ctx.globalAlpha = 1;
             }
 
-            // Cyber grid behind city
             ctx.strokeStyle = 'rgba(0, 240, 255, 0.05)';
             ctx.lineWidth = 1;
             const gs = 44;
@@ -2022,7 +2091,6 @@
                 ctx.stroke();
             }
 
-            // Speed lines during flight
             if (gameState === 'PLAYING' || gameState === 'COUNTDOWN') {
                 speedLines.forEach(l => {
                     ctx.strokeStyle = `rgba(0, 240, 255, ${l.alpha})`;
@@ -2034,7 +2102,6 @@
                 });
             }
 
-            // Parallax back skyline
             const baseLine = height - groundHeight;
             cityBack.forEach(b => {
                 ctx.fillStyle = 'rgba(13, 18, 48, 0.78)';
@@ -2045,7 +2112,6 @@
                 }
             });
 
-            // Parallax front skyline with glowing windows
             cityFront.forEach(b => {
                 ctx.fillStyle = 'rgba(8, 12, 32, 0.92)';
                 ctx.fillRect(b.x, baseLine - b.h, b.w, b.h);
@@ -2059,10 +2125,8 @@
                 });
             });
 
-            // Draw Pipes (Quantum Firewalls)
             pipes.forEach(p => drawPipe(p, diff));
 
-            // Draw Shockwaves
             shockwaves.forEach(sw => {
                 ctx.save();
                 ctx.strokeStyle = sw.color;
@@ -2076,8 +2140,7 @@
                 ctx.restore();
             });
 
-            // Draw Drone Trail
-            if (bird.trail.length > 1) {
+            if (!isDying && bird.trail.length > 1) {
                 for (let i = 0; i < bird.trail.length - 1; i++) {
                     const t0 = bird.trail[i];
                     const t1 = bird.trail[i + 1];
@@ -2094,10 +2157,24 @@
                 ctx.globalAlpha = 1;
             }
 
-            // Draw Bird (Guardian Drone)
-            drawBird(diff);
+            if (!isDying || gameState === 'MENU') {
+                drawBird(diff);
+            }
 
-            // Draw Particles
+            // Draw Realistic Debris
+            debris.forEach(d => {
+                const alpha = Math.max(0, 1 - d.life / d.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(d.x, d.y);
+                ctx.rotate(d.rot);
+                ctx.fillStyle = d.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = d.color;
+                ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h);
+                ctx.restore();
+            });
+
             particles.forEach(pt => {
                 const alpha = Math.max(0, 1 - pt.life / pt.maxLife);
                 ctx.globalAlpha = alpha;
@@ -2111,7 +2188,6 @@
             ctx.globalAlpha = 1;
             ctx.shadowBlur = 0;
 
-            // Draw Confetti
             confetti.forEach(cf => {
                 const alpha = Math.max(0, 1 - cf.life / cf.maxLife);
                 ctx.save();
@@ -2123,7 +2199,6 @@
                 ctx.restore();
             });
 
-            // Draw Floating Texts
             floatingTexts.forEach(ft => {
                 const alpha = Math.max(0, 1 - ft.life / ft.maxLife);
                 ctx.save();
@@ -2137,10 +2212,8 @@
                 ctx.restore();
             });
 
-            // Draw Ground Platform
             drawGround(diff);
 
-            // Brief white impact flash on frame of hit
             if (hitFlashTimer > 0) {
                 ctx.fillStyle = `rgba(255,255,255,${hitFlashTimer * 3.5})`;
                 ctx.fillRect(0, 0, width, height);
@@ -2156,7 +2229,6 @@
             const bottomY = p.top + p.gap;
             const bottomH = height - groundHeight - bottomY;
 
-            // Vertical body gradient
             const grad = ctx.createLinearGradient(p.x, 0, p.x + p.w, 0);
             grad.addColorStop(0, '#140826');
             grad.addColorStop(0.22, pipeColor);
@@ -2164,7 +2236,6 @@
             grad.addColorStop(0.8, pipeColor);
             grad.addColorStop(1, '#100620');
 
-            // Subtle energy gap laser line
             ctx.save();
             ctx.strokeStyle = p.passed ? 'rgba(0,255,157,0.22)' : `${diff.color}26`;
             ctx.setLineDash([6, 8]);
@@ -2179,21 +2250,18 @@
             ctx.shadowBlur = 16;
             ctx.shadowColor = pipeColor;
 
-            // Top pipe body
             ctx.fillStyle = grad;
             ctx.fillRect(p.x, 0, p.w, Math.max(0, p.top - capH));
             ctx.strokeStyle = diff.color;
             ctx.lineWidth = 1.6;
             ctx.strokeRect(p.x, -2, p.w, Math.max(0, p.top - capH + 2));
 
-            // Top pipe animated bands
             const bandOffset = (worldTime * 48) % 28;
             ctx.fillStyle = 'rgba(255,255,255,0.12)';
             for (let y = bandOffset; y < p.top - capH - 6; y += 28) {
                 ctx.fillRect(p.x + 6, y, p.w - 12, 4);
             }
 
-            // Top cap
             ctx.fillStyle = '#0d142c';
             ctx.fillRect(p.x - capOverhang, p.top - capH, p.w + capOverhang * 2, capH);
             ctx.strokeStyle = pipeColor;
@@ -2202,20 +2270,17 @@
             ctx.fillStyle = diff.color;
             ctx.fillRect(p.x - capOverhang + 5, p.top - capH / 2 - 2, p.w + capOverhang * 2 - 10, 4);
 
-            // Bottom pipe body
             ctx.fillStyle = grad;
             ctx.fillRect(p.x, bottomY + capH, p.w, Math.max(0, bottomH - capH));
             ctx.strokeStyle = diff.color;
             ctx.lineWidth = 1.6;
             ctx.strokeRect(p.x, bottomY + capH, p.w, Math.max(0, bottomH - capH));
 
-            // Bottom pipe animated bands
             ctx.fillStyle = 'rgba(255,255,255,0.12)';
             for (let y = bottomY + capH + 8 + ((28 - bandOffset) % 28); y < height - groundHeight - 6; y += 28) {
                 ctx.fillRect(p.x + 6, y, p.w - 12, 4);
             }
 
-            // Bottom cap
             ctx.fillStyle = '#0d142c';
             ctx.fillRect(p.x - capOverhang, bottomY, p.w + capOverhang * 2, capH);
             ctx.strokeStyle = pipeColor;
@@ -2232,7 +2297,6 @@
             ctx.translate(bird.x, bird.y);
             ctx.rotate(bird.rotation);
 
-            // Pulsing shield aura
             const auraR = 23 + Math.sin(worldTime * 8) * 2 + bird.flapPulse * 5;
             ctx.strokeStyle = `${diff.color}48`;
             ctx.lineWidth = 1.6;
@@ -2240,7 +2304,6 @@
             ctx.arc(0, 0, auraR, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Thruster flame
             const flameLen = 12 + Math.sin(worldTime * 38) * 4 + bird.flapPulse * 14;
             ctx.fillStyle = bird.flapPulse > 0.25 ? '#f4ee00' : diff.pipeColor;
             ctx.beginPath();
@@ -2250,7 +2313,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Flapping cyber wing
             const wingY = Math.sin(bird.wingPhase) * 6;
             ctx.fillStyle = diff.pipeColor;
             ctx.shadowBlur = 12;
@@ -2262,7 +2324,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Main drone hull
             ctx.shadowBlur = 20;
             ctx.shadowColor = diff.color;
             const hullGrad = ctx.createLinearGradient(-15, -12, 18, 12);
@@ -2280,7 +2341,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Cockpit visor / energy core
             ctx.shadowBlur = 8;
             ctx.shadowColor = '#f4ee00';
             ctx.fillStyle = '#f4ee00';
@@ -2300,7 +2360,6 @@
             ctx.fillStyle = '#070b1f';
             ctx.fillRect(0, gy, width, groundHeight);
 
-            // Moving neon floor chevrons
             ctx.save();
             ctx.strokeStyle = `${diff.color}55`;
             ctx.lineWidth = 2;
@@ -2313,7 +2372,6 @@
             }
             ctx.restore();
 
-            // Glowing top rail
             ctx.fillStyle = diff.color;
             ctx.shadowBlur = 14;
             ctx.shadowColor = diff.color;
@@ -2354,7 +2412,12 @@
             saveData.sfx = !saveData.sfx;
             persistSave();
             syncToggleUI();
-            if (saveData.sfx) sfxClick();
+            if (saveData.sfx) {
+                sfxClick();
+                if (gameState === 'PLAYING') startBgm();
+            } else {
+                stopBgm();
+            }
             vibrate(10);
         }
 
@@ -2444,7 +2507,6 @@
             }, 1500);
         });
 
-        // Direct touchstart handler for instant mobile flap + reliable haptic vibration
         canvas.addEventListener('touchstart', (e) => {
             lastTouchTime = Date.now();
             if (gameState === 'PLAYING') {
@@ -2461,7 +2523,6 @@
             }
         });
 
-        // Keyboard controls
         window.addEventListener('keydown', (e) => {
             if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                 e.preventDefault();
@@ -2483,7 +2544,6 @@
             }
         });
 
-        // Auto-pause if player switches tabs or locks phone
         document.addEventListener('visibilitychange', () => {
             if (document.hidden && (gameState === 'PLAYING' || gameState === 'COUNTDOWN')) {
                 pauseGame();

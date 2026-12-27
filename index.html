@@ -3,16 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guardian-Shield</title>
+    <title>Guardian-Shield | Cryptographic Suite</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="container">
         <div class="card">
+            <div class="shield-icon">🛡️</div>
             <h1>Guardian-Shield</h1>
-            <p>Secure cryptographic utilities and modern web tooling.</p>
-            <div class="badge">Active Repository</div>
+            <p>Generate cryptographically secure 256-bit secrets instantly with high-grade browser entropy.</p>
+            
+            <div class="output-box">
+                <span id="secretOutput" class="secret-text">Click the generator below</span>
+            </div>
+
+            <button id="generateBtn" class="action-btn">Generate Secure Secret</button>
+            <div class="badge">Active Repository • Encrypted</div>
         </div>
     </main>
+
+    <script src="script.js"></script>
 </body>
 </html>

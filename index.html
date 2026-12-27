@@ -16,7 +16,7 @@
             --neon-violet: #a855f7;
             --accent: #00f0ff;
             --pipe-accent: #ff007f;
-            --panel-bg: rgba(7, 10, 26, 0.86);
+            --panel-bg: rgba(7, 10, 26, 0.88);
         }
 
         * {
@@ -67,7 +67,7 @@
             touch-action: none;
         }
 
-        /* Screen flash for milestones / crash */
+        /* Screen flash for powerups / milestones / crash */
         #screenFlash {
             position: fixed;
             inset: 0;
@@ -194,6 +194,38 @@
             transform: scale(0.94);
         }
 
+        /* Active Powerup status row */
+        .hud-powerups {
+            position: absolute;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .powerup-pill {
+            background: rgba(8, 14, 38, 0.85);
+            border: 1px solid var(--pu-color, var(--neon-cyan));
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #fff;
+            box-shadow: 0 0 12px var(--pu-color, var(--neon-cyan));
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: pulsePill 1.2s ease infinite alternate;
+        }
+
+        @keyframes pulsePill {
+            from { opacity: 0.85; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.04); }
+        }
+
         /* Milestone Banner Animation */
         #milestoneBanner {
             position: fixed;
@@ -312,7 +344,7 @@
         }
 
         .card {
-            width: min(430px, 100%);
+            width: min(440px, 100%);
             max-height: 92dvh;
             overflow-y: auto;
             background: var(--panel-bg);
@@ -320,7 +352,7 @@
             -webkit-backdrop-filter: blur(18px);
             border: 1.5px solid rgba(0, 240, 255, 0.55);
             border-radius: 18px;
-            padding: 26px 24px 22px;
+            padding: 24px 22px 20px;
             text-align: center;
             box-shadow:
                 0 22px 60px rgba(0, 0, 0, 0.65),
@@ -349,16 +381,16 @@
             background: rgba(255, 0, 127, 0.12);
             padding: 4px 12px;
             border-radius: 999px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .game-title {
-            font-size: clamp(1.9rem, 7vw, 2.55rem);
+            font-size: clamp(1.8rem, 6.5vw, 2.45rem);
             font-weight: 900;
             letter-spacing: 3px;
             text-transform: uppercase;
             line-height: 1.05;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             background: linear-gradient(110deg, var(--neon-cyan) 0%, #ffffff 35%, var(--neon-yellow) 65%, var(--neon-pink) 100%);
             background-size: 250% auto;
             -webkit-background-clip: text;
@@ -369,20 +401,20 @@
         }
 
         .section-title {
-            font-size: 1.45rem;
+            font-size: 1.35rem;
             font-weight: 900;
             letter-spacing: 2.5px;
             text-transform: uppercase;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             color: #f0fdff;
             text-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
         }
 
         .subtitle {
-            font-size: 0.88rem;
-            line-height: 1.5;
+            font-size: 0.82rem;
+            line-height: 1.45;
             color: #a9d5e8;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
         }
 
         .label-row {
@@ -391,7 +423,7 @@
             text-transform: uppercase;
             color: #79b7cf;
             text-align: left;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             font-weight: 700;
             display: flex;
             justify-content: space-between;
@@ -402,7 +434,7 @@
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
         }
 
         .diff-btn {
@@ -410,7 +442,7 @@
             background: rgba(12, 18, 42, 0.82);
             border: 1.5px solid rgba(148, 198, 224, 0.25);
             border-radius: 12px;
-            padding: 10px 8px;
+            padding: 9px 8px;
             cursor: pointer;
             color: #d6eef8;
             text-align: center;
@@ -431,7 +463,7 @@
 
         .diff-btn .diff-name {
             display: block;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             font-weight: 900;
             letter-spacing: 1.5px;
             color: var(--diff-color, var(--neon-cyan));
@@ -440,8 +472,52 @@
 
         .diff-btn .diff-meta {
             display: block;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             color: #9ec5d8;
+        }
+
+        /* Customizer (Skins & Trails) Selection Grid */
+        .customizer-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .custom-card {
+            background: rgba(10, 16, 38, 0.82);
+            border: 1.5px solid rgba(0, 240, 255, 0.25);
+            border-radius: 10px;
+            padding: 8px 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s ease;
+        }
+
+        .custom-card:hover {
+            border-color: var(--neon-cyan);
+            transform: translateY(-1px);
+        }
+
+        .custom-card.active {
+            border-color: var(--neon-yellow);
+            background: rgba(244, 238, 0, 0.12);
+            box-shadow: 0 0 14px rgba(244, 238, 0, 0.25);
+        }
+
+        .custom-card .cc-title {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 900;
+            color: #fff;
+            margin-top: 3px;
+        }
+
+        .custom-card .cc-desc {
+            display: block;
+            font-size: 0.58rem;
+            color: #8cb5c8;
+            margin-top: 1px;
         }
 
         /* Toggle Chips */
@@ -449,17 +525,17 @@
             display: flex;
             justify-content: center;
             gap: 8px;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
         }
 
         .chip {
-            padding: 7px 13px;
+            padding: 6px 12px;
             border-radius: 999px;
             border: 1px solid rgba(0, 240, 255, 0.35);
             background: rgba(10, 16, 38, 0.78);
             color: #cdeeff;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             letter-spacing: 1px;
             cursor: pointer;
@@ -482,21 +558,21 @@
         .btn-stack {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
         }
 
         .btn-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            gap: 9px;
         }
 
         .btn {
             width: 100%;
             border: none;
             border-radius: 12px;
-            padding: 13px 18px;
-            font-size: 0.96rem;
+            padding: 12px 16px;
+            font-size: 0.92rem;
             font-weight: 900;
             letter-spacing: 2px;
             text-transform: uppercase;
@@ -533,8 +609,8 @@
             background: rgba(66, 12, 30, 0.72);
             color: #ff9cb3;
             border: 1.5px solid rgba(255, 46, 85, 0.5);
-            font-size: 0.78rem;
-            padding: 9px 14px;
+            font-size: 0.76rem;
+            padding: 8px 12px;
         }
 
         .btn-danger:hover {
@@ -551,25 +627,25 @@
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .stat-box {
             background: rgba(4, 10, 28, 0.7);
             border: 1px solid rgba(0, 240, 255, 0.2);
             border-radius: 12px;
-            padding: 10px 8px;
+            padding: 9px 8px;
         }
 
         .stat-value {
-            font-size: 1.45rem;
+            font-size: 1.35rem;
             font-weight: 900;
             color: var(--neon-yellow);
             line-height: 1.1;
         }
 
         .stat-label {
-            font-size: 0.65rem;
+            font-size: 0.64rem;
             letter-spacing: 1.4px;
             text-transform: uppercase;
             color: #84b7cf;
@@ -580,7 +656,7 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 6px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .ms-badge {
@@ -623,16 +699,16 @@
             letter-spacing: 2px;
             padding: 4px 12px;
             border-radius: 999px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             text-transform: uppercase;
             animation: badgeBounce 0.6s ease infinite alternate;
             box-shadow: 0 0 18px rgba(244, 238, 0, 0.55);
         }
 
         .controls-hint {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: #7ea3b8;
-            margin-top: 12px;
+            margin-top: 10px;
             letter-spacing: 0.6px;
         }
 
@@ -708,7 +784,7 @@
 
         @media (max-width: 390px) {
             .card {
-                padding: 20px 16px 18px;
+                padding: 18px 14px 16px;
             }
             .badge-grid {
                 grid-template-columns: repeat(4, 1fr);
@@ -740,6 +816,9 @@
             </div>
         </div>
 
+        <!-- Active Powerups Pill Row -->
+        <div class="hud-powerups" id="hudPowerups"></div>
+
         <div class="milestone-meter">
             <div class="meter-label">
                 <span id="meterLeft">NEXT MILESTONE</span>
@@ -767,7 +846,7 @@
         <div class="card">
             <div class="logo-badge">GUARDIAN SHIELD</div>
             <h1 class="game-title">CYBER BIRD</h1>
-            <p class="subtitle">Pilot your neon drone past quantum firewalls, shatter milestones, and lock in your best run.</p>
+            <p class="subtitle">Power-ups, solar flares, boss gateways &amp; custom drones await your command.</p>
 
             <div class="label-row">
                 <span>SELECT DIFFICULTY</span>
@@ -800,10 +879,31 @@
 
             <div class="btn-stack">
                 <button class="btn btn-primary" id="playBtn">▶ LAUNCH FLIGHT</button>
-                <button class="btn btn-secondary" id="openStatsBtn">🏆 STATS &amp; BADGES</button>
+                <div class="btn-row">
+                    <button class="btn btn-secondary" id="openCustomizerBtn">🛸 DRONE &amp; TRAIL</button>
+                    <button class="btn btn-secondary" id="openStatsBtn">🏆 STATS</button>
+                </div>
             </div>
 
             <div class="controls-hint">Tap / Click / Space / ↑ to Fly &bull; P / Esc to Pause</div>
+        </div>
+    </div>
+
+    <!-- Drone & Trail Customizer Overlay -->
+    <div id="customizerOverlay" class="overlay hidden">
+        <div class="card">
+            <h2 class="section-title">PILOT CUSTOMIZER</h2>
+            <p class="subtitle">Select your cyber drone hull skin and engine particle trail color.</p>
+
+            <div class="label-row"><span>DRONE SKIN</span></div>
+            <div class="customizer-row" id="skinGrid"></div>
+
+            <div class="label-row"><span>ENGINE TRAIL COLOR</span></div>
+            <div class="customizer-row" id="trailGrid"></div>
+
+            <div class="btn-stack" style="margin-top:14px;">
+                <button class="btn btn-secondary" id="closeCustomizerBtn">← BACK TO MENU</button>
+            </div>
         </div>
     </div>
 
@@ -894,11 +994,11 @@
                     <div class="stat-label" id="goBestLabel">Best</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-value" id="goDiff" style="font-size:1.1rem;">NORMAL</div>
+                    <div class="stat-value" id="goDiff" style="font-size:1.05rem;">NORMAL</div>
                     <div class="stat-label">Difficulty</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-value" id="goNextMs" style="font-size:1.1rem;">5</div>
+                    <div class="stat-value" id="goNextMs" style="font-size:1.05rem;">5</div>
                     <div class="stat-label">Next Milestone</div>
                 </div>
             </div>
@@ -917,7 +1017,7 @@
         // ============================================================
         // CONFIG & DIFFICULTIES
         // ============================================================
-        const SAVE_KEY = 'cyberBirdSave_v1';
+        const SAVE_KEY = 'cyberBirdSave_v2';
 
         const DIFFICULTIES = {
             easy: {
@@ -978,6 +1078,18 @@
             }
         };
 
+        const SKINS = [
+            { id: 'falcon', name: 'Neon Falcon', color: '#00f0ff', secondary: '#0055ff' },
+            { id: 'glider', name: 'Quantum Glider', color: '#00ff9d', secondary: '#00b4d8' },
+            { id: 'phoenix', name: 'Matrix Phoenix', color: '#ff007f', secondary: '#7209b7' }
+        ];
+
+        const TRAILS = [
+            { id: 'cyan', name: 'Cyan Pulse', color: '#00f0ff' },
+            { id: 'yellow', name: 'Gold Spark', color: '#f4ee00' },
+            { id: 'magenta', name: 'Neon Pink', color: '#ff007f' }
+        ];
+
         const MILESTONES = [
             { score: 5,   title: 'IGNITION',     icon: '⚡', color: '#00f0ff' },
             { score: 10,  title: 'CYBER PILOT',  icon: '🚀', color: '#00ff9d' },
@@ -991,6 +1103,8 @@
 
         const DEFAULT_SAVE = {
             selectedDifficulty: 'normal',
+            selectedSkin: 'falcon',
+            selectedTrail: 'cyan',
             bestScores: { easy: 0, normal: 0, hard: 0, insane: 0 },
             totalGames: 0,
             totalPassed: 0,
@@ -1009,6 +1123,8 @@
                 const parsed = JSON.parse(raw);
                 return {
                     selectedDifficulty: DIFFICULTIES[parsed.selectedDifficulty] ? parsed.selectedDifficulty : 'normal',
+                    selectedSkin: SKINS.some(s => s.id === parsed.selectedSkin) ? parsed.selectedSkin : 'falcon',
+                    selectedTrail: TRAILS.some(t => t.id === parsed.selectedTrail) ? parsed.selectedTrail : 'cyan',
                     bestScores: {
                         easy: Number(parsed.bestScores?.easy) || 0,
                         normal: Number(parsed.bestScores?.normal) || 0,
@@ -1051,7 +1167,6 @@
         let bgmInterval = null;
         let bgmStep = 0;
 
-        // Cyberpunk Arpeggio scale frequencies (C minor / synthwave vibe)
         const BGM_NOTES = [130.81, 155.56, 174.61, 196.00, 233.08, 261.63, 311.13, 349.23];
         const BGM_BASS = [65.41, 65.41, 77.78, 77.78, 58.27, 58.27, 65.41, 65.41];
 
@@ -1097,26 +1212,21 @@
             if (!saveData.sfx) return;
             const ac = ensureAudio();
             if (!ac) return;
-            if (bgmInterval) return; // already running
+            if (bgmInterval) return;
 
             bgmStep = 0;
-            // 120ms per 16th note synth arpeggio pulse
             bgmInterval = setInterval(() => {
                 if (!saveData.sfx) return;
                 const note = BGM_NOTES[bgmStep % BGM_NOTES.length];
                 const bass = BGM_BASS[Math.floor(bgmStep / 2) % BGM_BASS.length];
 
-                // Arpeggio lead pulse
                 playTone(note * 2, note * 2.02, 0.14, 'sawtooth', 0.035);
-                // Warm bass pulse on every beat
                 if (bgmStep % 2 === 0) {
                     playTone(bass, bass * 0.98, 0.22, 'triangle', 0.05);
                 }
-                // Hi-hat / snare cyber tick on upbeat
                 if (bgmStep % 4 === 2) {
                     playTone(800, 200, 0.04, 'square', 0.018);
                 }
-
                 bgmStep++;
             }, 125);
         }
@@ -1135,6 +1245,16 @@
         function sfxScore() {
             playTone(620, 880, 0.08, 'sine', 0.07);
             playTone(930, 1080, 0.09, 'sine', 0.05, 0.045);
+        }
+
+        function sfxPowerup() {
+            playTone(440, 880, 0.25, 'triangle', 0.09);
+            playTone(880, 1320, 0.25, 'sine', 0.07, 0.08);
+        }
+
+        function sfxEmp() {
+            playTone(280, 70, 0.45, 'sawtooth', 0.14);
+            playTone(520, 110, 0.35, 'square', 0.1, 0.05);
         }
 
         function sfxMilestone() {
@@ -1177,6 +1297,7 @@
         const scoreVal = document.getElementById('scoreVal');
         const bestLive = document.getElementById('bestLive');
         const pauseBtn = document.getElementById('pauseBtn');
+        const hudPowerups = document.getElementById('hudPowerups');
         const meterLeft = document.getElementById('meterLeft');
         const meterRight = document.getElementById('meterRight');
         const meterFill = document.getElementById('meterFill');
@@ -1190,6 +1311,7 @@
 
         const mainMenuOverlay = document.getElementById('mainMenuOverlay');
         const statsOverlay = document.getElementById('statsOverlay');
+        const customizerOverlay = document.getElementById('customizerOverlay');
         const pauseOverlay = document.getElementById('pauseOverlay');
         const gameOverOverlay = document.getElementById('gameOverOverlay');
 
@@ -1202,8 +1324,13 @@
 
         const playBtn = document.getElementById('playBtn');
         const openStatsBtn = document.getElementById('openStatsBtn');
+        const openCustomizerBtn = document.getElementById('openCustomizerBtn');
         const closeStatsBtn = document.getElementById('closeStatsBtn');
+        const closeCustomizerBtn = document.getElementById('closeCustomizerBtn');
         const resetDataBtn = document.getElementById('resetDataBtn');
+
+        const skinGrid = document.getElementById('skinGrid');
+        const trailGrid = document.getElementById('trailGrid');
 
         const resumeBtn = document.getElementById('resumeBtn');
         const pauseRestartBtn = document.getElementById('pauseRestartBtn');
@@ -1315,7 +1442,7 @@
         }
 
         // ============================================================
-        // GAME STATE
+        // GAME STATE & NEW FEATURE SYSTEMS
         // ============================================================
         let gameState = 'MENU';
         let statsReturnTo = 'MENU';
@@ -1340,6 +1467,14 @@
         let deathDelayTimer = 0;
         let isDying = false;
 
+        // Environmental Hazards (Solar Flare / Glitch Storm)
+        let activeEnvironment = 'normal'; // 'normal', 'solar', 'glitch'
+        let envTimer = 0;
+
+        // Powerup Timers & States
+        let shieldActiveTime = 0;
+        let multiplierActiveTime = 0;
+
         const bird = {
             x: 110,
             y: 300,
@@ -1352,6 +1487,7 @@
         };
 
         let pipes = [];
+        let powerups = [];
         let particles = [];
         let debris = [];
         let shockwaves = [];
@@ -1427,6 +1563,40 @@
             applyDifficultyTheme();
         }
 
+        function renderCustomizerUI() {
+            skinGrid.innerHTML = '';
+            SKINS.forEach(skin => {
+                const active = saveData.selectedSkin === skin.id;
+                const card = document.createElement('div');
+                card.className = `custom-card ${active ? 'active' : ''}`;
+                card.innerHTML = `<span class="cc-title" style="color:${skin.color}">${skin.name}</span><span class="cc-desc">Hull Skin</span>`;
+                card.addEventListener('click', () => {
+                    sfxClick();
+                    vibrate(10);
+                    saveData.selectedSkin = skin.id;
+                    persistSave();
+                    renderCustomizerUI();
+                });
+                skinGrid.appendChild(card);
+            });
+
+            trailGrid.innerHTML = '';
+            TRAILS.forEach(trail => {
+                const active = saveData.selectedTrail === trail.id;
+                const card = document.createElement('div');
+                card.className = `custom-card ${active ? 'active' : ''}`;
+                card.innerHTML = `<span class="cc-title" style="color:${trail.color}">${trail.name}</span><span class="cc-desc">Trail Color</span>`;
+                card.addEventListener('click', () => {
+                    sfxClick();
+                    vibrate(10);
+                    saveData.selectedTrail = trail.id;
+                    persistSave();
+                    renderCustomizerUI();
+                });
+                trailGrid.appendChild(card);
+            });
+        }
+
         function syncMilestoneMeter() {
             const next = getNextMilestone(score);
             const prev = getPrevMilestoneScore(score);
@@ -1455,7 +1625,7 @@
         }
 
         function showOnlyOverlay(overlay) {
-            [mainMenuOverlay, statsOverlay, pauseOverlay, gameOverOverlay].forEach(el => {
+            [mainMenuOverlay, statsOverlay, customizerOverlay, pauseOverlay, gameOverOverlay].forEach(el => {
                 el.classList.toggle('hidden', el !== overlay);
             });
         }
@@ -1606,6 +1776,10 @@
             vibrate(14);
             isDying = false;
             deathDelayTimer = 0;
+            activeEnvironment = 'normal';
+            envTimer = 12;
+            shieldActiveTime = 0;
+            multiplierActiveTime = 0;
 
             bird.x = Math.min(160, Math.max(76, width * 0.24));
             bird.y = height * 0.43;
@@ -1615,6 +1789,7 @@
             bird.trail = [];
 
             pipes = [];
+            powerups = [];
             particles = [];
             debris = [];
             shockwaves = [];
@@ -1631,6 +1806,7 @@
             scoreVal.textContent = '0';
             bestLive.textContent = `BEST ${currentBestAtStart}`;
             syncMilestoneMeter();
+            updatePowerupHUD();
             applyDifficultyTheme();
             hudLayer.classList.remove('hidden');
             countdownOverlay.classList.add('hidden');
@@ -1674,6 +1850,7 @@
             isDying = false;
             gameState = 'MENU';
             pipes = [];
+            powerups = [];
             particles = [];
             debris = [];
             confetti = [];
@@ -1693,6 +1870,18 @@
 
         function triggerCrash() {
             if (isDying || gameState !== 'PLAYING') return;
+
+            // Consume Data Shield if active!
+            if (shieldActiveTime > 0) {
+                shieldActiveTime = 0;
+                sfxEmp();
+                addShake(10, 0.3);
+                flashScreen('rgba(0,240,255,0.4)', 180);
+                spawnShockwave(bird.x, bird.y, '#00f0ff', 180, 4);
+                updatePowerupHUD();
+                return;
+            }
+
             isDying = true;
             stopBgm();
             deathDelayTimer = 0.65;
@@ -1746,7 +1935,7 @@
             sfxFlap();
             vibrate(15);
 
-            const diffColor = getDiff().color;
+            const trailColor = TRAILS.find(t => t.id === saveData.selectedTrail)?.color || '#00f0ff';
             for (let i = 0; i < 8; i++) {
                 particles.push({
                     x: bird.x - 14,
@@ -1756,7 +1945,7 @@
                     size: 2.5 + Math.random() * 3.5,
                     life: 0,
                     maxLife: 0.28 + Math.random() * 0.22,
-                    color: i % 3 === 0 ? '#f4ee00' : diffColor,
+                    color: i % 3 === 0 ? '#f4ee00' : trailColor,
                     gravity: 60
                 });
             }
@@ -1771,18 +1960,79 @@
             const topHeight = margin + Math.random() * Math.max(20, maxTop - margin);
             const pipeWidth = Math.max(60, Math.min(78, width * 0.13));
 
+            // Boss / Gateway wave every 25 score points
+            const isBossWave = (score > 0 && score % 25 === 0);
+
             pipes.push({
                 x: width + 24,
                 w: pipeWidth,
                 baseTop: topHeight,
                 top: topHeight,
-                gap: gap,
+                gap: isBossWave ? gap * 0.82 : gap,
                 passed: false,
+                isBoss: isBossWave,
                 movePhase: Math.random() * Math.PI * 2,
-                moveSpeed: diff.movePipes ? (1.45 + Math.random() * 0.9) : 0,
-                moveAmp: diff.movePipes ? Math.min(diff.moveAmp, Math.max(18, (playable - gap - margin * 2) * 0.4)) : 0,
+                moveSpeed: (diff.movePipes || isBossWave) ? (1.8 + Math.random() * 1.1) : 0,
+                moveAmp: (diff.movePipes || isBossWave) ? Math.min(diff.moveAmp * 1.25, Math.max(22, (playable - gap - margin * 2) * 0.45)) : 0,
                 passFlash: 0
             });
+
+            // Random chance to spawn a collectible power-up inside or near the gap
+            if (Math.random() < 0.38) {
+                const types = ['shield', 'emp', 'multiplier'];
+                const pType = types[Math.floor(Math.random() * types.length)];
+                powerups.push({
+                    x: width + 24 + pipeWidth * 0.5,
+                    y: topHeight + (isBossWave ? gap * 0.82 : gap) * 0.5,
+                    type: pType,
+                    radius: 14,
+                    bobPhase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function updatePowerupHUD() {
+            hudPowerups.innerHTML = '';
+            if (shieldActiveTime > 0) {
+                const el = document.createElement('div');
+                el.className = 'powerup-pill';
+                el.style.setProperty('--pu-color', '#00f0ff');
+                el.innerHTML = `🛡️ SHIELD (${Math.ceil(shieldActiveTime)}s)`;
+                hudPowerups.appendChild(el);
+            }
+            if (multiplierActiveTime > 0) {
+                const el = document.createElement('div');
+                el.className = 'powerup-pill';
+                el.style.setProperty('--pu-color', '#f4ee00');
+                el.innerHTML = `⚡ 3X BIT (${Math.ceil(multiplierActiveTime)}s)`;
+                hudPowerups.appendChild(el);
+            }
+        }
+
+        function activatePowerup(type) {
+            sfxPowerup();
+            vibrate([15, 25, 20]);
+            if (type === 'shield') {
+                shieldActiveTime = 7.5;
+                spawnFloatingText(bird.x, bird.y - 30, 'DATA SHIELD ACTIVE!', '#00f0ff', 18);
+                spawnShockwave(bird.x, bird.y, '#00f0ff', 150, 3.5);
+            } else if (type === 'multiplier') {
+                multiplierActiveTime = 8.0;
+                spawnFloatingText(bird.x, bird.y - 30, '3X BIT MULTIPLIER!', '#f4ee00', 18);
+                spawnShockwave(bird.x, bird.y, '#f4ee00', 150, 3.5);
+            } else if (type === 'emp') {
+                sfxEmp();
+                addShake(14, 0.4);
+                flashScreen('rgba(0,255,157,0.45)', 240);
+                spawnShockwave(bird.x, bird.y, '#00ff9d', 320, 6);
+                spawnBurst(bird.x, bird.y, 35, '#00ff9d', 320, 5);
+                spawnFloatingText(bird.x, bird.y - 30, 'EMP BURST CLEARED!', '#00ff9d', 20);
+                // Clear the nearest 2 oncoming pipes or push them away
+                pipes.forEach(p => {
+                    if (p.x > bird.x) p.x += 180;
+                });
+            }
+            updatePowerupHUD();
         }
 
         // ============================================================
@@ -1798,6 +2048,32 @@
             if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
             if (hitFlashTimer > 0) hitFlashTimer = Math.max(0, hitFlashTimer - dt);
             if (milestoneGlowTimer > 0) milestoneGlowTimer = Math.max(0, milestoneGlowTimer - dt);
+
+            if (shieldActiveTime > 0) {
+                shieldActiveTime = Math.max(0, shieldActiveTime - dt);
+                updatePowerupHUD();
+            }
+            if (multiplierActiveTime > 0) {
+                multiplierActiveTime = Math.max(0, multiplierActiveTime - dt);
+                updatePowerupHUD();
+            }
+
+            // Environmental Hazards Timer (Solar Flare / Glitch Storm)
+            if (gameState === 'PLAYING' && !isDying) {
+                envTimer -= dt;
+                if (envTimer <= 0) {
+                    const envs = ['normal', 'solar', 'glitch'];
+                    activeEnvironment = envs[Math.floor(Math.random() * envs.length)];
+                    envTimer = 14 + Math.random() * 12;
+                    if (activeEnvironment === 'solar') {
+                        spawnFloatingText(width / 2, height * 0.28, '⚠️ SOLAR FLARE ENVIRONMENT!', '#ff8a00', 22);
+                        flashScreen('rgba(255,138,0,0.3)', 200);
+                    } else if (activeEnvironment === 'glitch') {
+                        spawnFloatingText(width / 2, height * 0.28, '⚡ GLITCH STORM WARNING!', '#a855f7', 22);
+                        flashScreen('rgba(168,85,247,0.3)', 200);
+                    }
+                }
+            }
 
             if (gameState !== 'PAUSED' && gameState !== 'COUNTDOWN') {
                 gridScroll = (gridScroll + activeSpeed * 0.65 * dt) % 44;
@@ -1881,8 +2157,17 @@
                 return;
             }
 
-            bird.velocity += diff.gravity * dt;
-            bird.y += bird.velocity * dt;
+            // Apply Solar Flare wind push if active
+            let envGravityMod = diff.gravity;
+            let windPush = 0;
+            if (activeEnvironment === 'solar') {
+                windPush = Math.sin(worldTime * 6) * 160;
+            } else if (activeEnvironment === 'glitch') {
+                windPush = (Math.random() - 0.5) * 220;
+            }
+
+            bird.velocity += envGravityMod * dt;
+            bird.y += (bird.velocity + windPush) * dt;
             bird.wingPhase += dt * (bird.flapPulse > 0.2 ? 24 : 12);
             bird.flapPulse = Math.max(0, bird.flapPulse - dt * 3.5);
             const targetRot = Math.max(-0.52, Math.min(1.05, bird.velocity / 520));
@@ -1913,6 +2198,21 @@
             }
 
             const hitRadius = bird.radius * 0.78;
+
+            // Update Powerups collection
+            for (let i = powerups.length - 1; i >= 0; i--) {
+                const pu = powerups[i];
+                pu.x -= activeSpeed * dt;
+                const dist = Math.hypot(bird.x - pu.x, bird.y - pu.y);
+                if (dist < bird.radius + pu.radius) {
+                    activatePowerup(pu.type);
+                    powerups.splice(i, 1);
+                    continue;
+                }
+                if (pu.x < -40) powerups.splice(i, 1);
+            }
+
+            // Update Pipes & Collisions
             for (let i = pipes.length - 1; i >= 0; i--) {
                 const p = pipes[i];
                 p.x -= activeSpeed * dt;
@@ -1935,13 +2235,15 @@
                 if (!p.passed && p.x + p.w < bird.x) {
                     p.passed = true;
                     p.passFlash = 1;
-                    score += 1;
+
+                    const addPts = multiplierActiveTime > 0 ? 3 : 1;
+                    score += addPts;
                     scoreVal.textContent = score;
                     scoreVal.classList.remove('score-pop');
                     void scoreVal.offsetWidth;
                     scoreVal.classList.add('score-pop');
 
-                    spawnFloatingText(bird.x + 18, bird.y - 26, '+1', diff.color, 20);
+                    spawnFloatingText(bird.x + 18, bird.y - 26, `+${addPts}`, multiplierActiveTime > 0 ? '#f4ee00' : diff.color, 20);
                     spawnShockwave(bird.x, bird.y, diff.color, 72, 2.5);
                     spawnBurst(bird.x, bird.y, 10, '#f4ee00', 170, 3.2);
                     sfxScore();
@@ -2041,17 +2343,31 @@
                 ctx.translate(sx, sy);
             }
 
+            let skyTop = '#040514';
+            let skyMid = '#0b1030';
+            let skyBot = '#180a2b';
+            if (activeEnvironment === 'solar') {
+                skyTop = '#140604';
+                skyMid = '#3a1208';
+                skyBot = '#2b1008';
+            } else if (activeEnvironment === 'glitch') {
+                skyTop = '#100418';
+                skyMid = '#220b38';
+                skyBot = '#180a32';
+            }
+
             const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-            skyGrad.addColorStop(0, '#040514');
-            skyGrad.addColorStop(0.55, '#0b1030');
-            skyGrad.addColorStop(1, '#180a2b');
+            skyGrad.addColorStop(0, skyTop);
+            skyGrad.addColorStop(0.55, skyMid);
+            skyGrad.addColorStop(1, skyBot);
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, width, height);
 
             const sunY = height - groundHeight - height * 0.12;
             const sunR = Math.min(width, height) * 0.22;
+            const sunColor = activeEnvironment === 'solar' ? '#ff8a00' : diff.pipeColor;
             const sunGrad = ctx.createRadialGradient(width * 0.62, sunY, sunR * 0.1, width * 0.62, sunY, sunR * 1.45);
-            sunGrad.addColorStop(0, `${diff.pipeColor}44`);
+            sunGrad.addColorStop(0, `${sunColor}44`);
             sunGrad.addColorStop(0.45, `${diff.color}18`);
             sunGrad.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = sunGrad;
@@ -2075,7 +2391,7 @@
                 ctx.globalAlpha = 1;
             }
 
-            ctx.strokeStyle = 'rgba(0, 240, 255, 0.05)';
+            ctx.strokeStyle = activeEnvironment === 'glitch' ? 'rgba(168,85,247,0.1)' : 'rgba(0, 240, 255, 0.05)';
             ctx.lineWidth = 1;
             const gs = 44;
             for (let x = -gridScroll; x < width + gs; x += gs) {
@@ -2126,6 +2442,7 @@
             });
 
             pipes.forEach(p => drawPipe(p, diff));
+            powerups.forEach(pu => drawPowerup(pu));
 
             shockwaves.forEach(sw => {
                 ctx.save();
@@ -2140,14 +2457,15 @@
                 ctx.restore();
             });
 
+            const trailColor = TRAILS.find(t => t.id === saveData.selectedTrail)?.color || diff.color;
             if (!isDying && bird.trail.length > 1) {
                 for (let i = 0; i < bird.trail.length - 1; i++) {
                     const t0 = bird.trail[i];
                     const t1 = bird.trail[i + 1];
                     const ratio = 1 - i / bird.trail.length;
-                    ctx.strokeStyle = diff.color;
-                    ctx.globalAlpha = ratio * 0.45;
-                    ctx.lineWidth = ratio * 11;
+                    ctx.strokeStyle = trailColor;
+                    ctx.globalAlpha = ratio * 0.55;
+                    ctx.lineWidth = ratio * 12;
                     ctx.lineCap = 'round';
                     ctx.beginPath();
                     ctx.moveTo(t0.x, t0.y);
@@ -2161,7 +2479,6 @@
                 drawBird(diff);
             }
 
-            // Draw Realistic Debris
             debris.forEach(d => {
                 const alpha = Math.max(0, 1 - d.life / d.maxLife);
                 ctx.save();
@@ -2225,7 +2542,7 @@
         function drawPipe(p, diff) {
             const capH = 22;
             const capOverhang = 7;
-            const pipeColor = p.passFlash > 0 ? '#f4ee00' : diff.pipeColor;
+            const pipeColor = p.passFlash > 0 ? '#f4ee00' : (p.isBoss ? '#ff8a00' : diff.pipeColor);
             const bottomY = p.top + p.gap;
             const bottomH = height - groundHeight - bottomY;
 
@@ -2237,9 +2554,9 @@
             grad.addColorStop(1, '#100620');
 
             ctx.save();
-            ctx.strokeStyle = p.passed ? 'rgba(0,255,157,0.22)' : `${diff.color}26`;
-            ctx.setLineDash([6, 8]);
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = p.isBoss ? 'rgba(255,138,0,0.45)' : (p.passed ? 'rgba(0,255,157,0.22)' : `${diff.color}26`);
+            ctx.setLineDash(p.isBoss ? [4, 4] : [6, 8]);
+            ctx.lineWidth = p.isBoss ? 2.5 : 1.5;
             ctx.beginPath();
             ctx.moveTo(p.x + p.w / 2, p.top);
             ctx.lineTo(p.x + p.w / 2, bottomY);
@@ -2247,13 +2564,13 @@
             ctx.restore();
 
             ctx.save();
-            ctx.shadowBlur = 16;
+            ctx.shadowBlur = p.isBoss ? 24 : 16;
             ctx.shadowColor = pipeColor;
 
             ctx.fillStyle = grad;
             ctx.fillRect(p.x, 0, p.w, Math.max(0, p.top - capH));
-            ctx.strokeStyle = diff.color;
-            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = p.isBoss ? '#ffd700' : diff.color;
+            ctx.lineWidth = p.isBoss ? 2.2 : 1.6;
             ctx.strokeRect(p.x, -2, p.w, Math.max(0, p.top - capH + 2));
 
             const bandOffset = (worldTime * 48) % 28;
@@ -2267,13 +2584,13 @@
             ctx.strokeStyle = pipeColor;
             ctx.lineWidth = 2.4;
             ctx.strokeRect(p.x - capOverhang, p.top - capH, p.w + capOverhang * 2, capH);
-            ctx.fillStyle = diff.color;
+            ctx.fillStyle = p.isBoss ? '#ffd700' : diff.color;
             ctx.fillRect(p.x - capOverhang + 5, p.top - capH / 2 - 2, p.w + capOverhang * 2 - 10, 4);
 
             ctx.fillStyle = grad;
             ctx.fillRect(p.x, bottomY + capH, p.w, Math.max(0, bottomH - capH));
-            ctx.strokeStyle = diff.color;
-            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = p.isBoss ? '#ffd700' : diff.color;
+            ctx.lineWidth = p.isBoss ? 2.2 : 1.6;
             ctx.strokeRect(p.x, bottomY + capH, p.w, Math.max(0, bottomH - capH));
 
             ctx.fillStyle = 'rgba(255,255,255,0.12)';
@@ -2286,9 +2603,39 @@
             ctx.strokeStyle = pipeColor;
             ctx.lineWidth = 2.4;
             ctx.strokeRect(p.x - capOverhang, bottomY, p.w + capOverhang * 2, capH);
-            ctx.fillStyle = diff.color;
+            ctx.fillStyle = p.isBoss ? '#ffd700' : diff.color;
             ctx.fillRect(p.x - capOverhang + 5, bottomY + capH / 2 - 2, p.w + capOverhang * 2 - 10, 4);
 
+            ctx.restore();
+        }
+
+        function drawPowerup(pu) {
+            const bobY = pu.y + Math.sin(worldTime * 5 + pu.bobPhase) * 6;
+            let col = '#00f0ff';
+            let icon = '🛡️';
+            if (pu.type === 'multiplier') {
+                col = '#f4ee00';
+                icon = '⚡';
+            } else if (pu.type === 'emp') {
+                col = '#00ff9d';
+                icon = '💥';
+            }
+
+            ctx.save();
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = col;
+            ctx.fillStyle = 'rgba(6, 10, 26, 0.85)';
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(pu.x, bobY, pu.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(icon, pu.x, bobY);
             ctx.restore();
         }
 
@@ -2297,15 +2644,28 @@
             ctx.translate(bird.x, bird.y);
             ctx.rotate(bird.rotation);
 
+            const skin = SKINS.find(s => s.id === saveData.selectedSkin) || SKINS[0];
+
+            if (shieldActiveTime > 0) {
+                const shieldAlpha = 0.55 + Math.sin(worldTime * 12) * 0.25;
+                ctx.strokeStyle = `rgba(0, 240, 255, ${shieldAlpha})`;
+                ctx.lineWidth = 2.5;
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = '#00f0ff';
+                ctx.beginPath();
+                ctx.arc(0, 0, bird.radius + 10, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
             const auraR = 23 + Math.sin(worldTime * 8) * 2 + bird.flapPulse * 5;
-            ctx.strokeStyle = `${diff.color}48`;
+            ctx.strokeStyle = `${skin.color}48`;
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.arc(0, 0, auraR, 0, Math.PI * 2);
             ctx.stroke();
 
             const flameLen = 12 + Math.sin(worldTime * 38) * 4 + bird.flapPulse * 14;
-            ctx.fillStyle = bird.flapPulse > 0.25 ? '#f4ee00' : diff.pipeColor;
+            ctx.fillStyle = bird.flapPulse > 0.25 ? '#f4ee00' : skin.secondary;
             ctx.beginPath();
             ctx.moveTo(-11, -5);
             ctx.lineTo(-11 - flameLen, 0);
@@ -2314,9 +2674,9 @@
             ctx.fill();
 
             const wingY = Math.sin(bird.wingPhase) * 6;
-            ctx.fillStyle = diff.pipeColor;
+            ctx.fillStyle = skin.secondary;
             ctx.shadowBlur = 12;
-            ctx.shadowColor = diff.pipeColor;
+            ctx.shadowColor = skin.secondary;
             ctx.beginPath();
             ctx.moveTo(-2, 0);
             ctx.lineTo(-15, -14 + wingY);
@@ -2325,11 +2685,11 @@
             ctx.fill();
 
             ctx.shadowBlur = 20;
-            ctx.shadowColor = diff.color;
+            ctx.shadowColor = skin.color;
             const hullGrad = ctx.createLinearGradient(-15, -12, 18, 12);
             hullGrad.addColorStop(0, '#ffffff');
-            hullGrad.addColorStop(0.45, diff.color);
-            hullGrad.addColorStop(1, '#0055ff');
+            hullGrad.addColorStop(0.45, skin.color);
+            hullGrad.addColorStop(1, skin.secondary);
             ctx.fillStyle = hullGrad;
             ctx.beginPath();
             ctx.moveTo(21, 0);
@@ -2469,6 +2829,19 @@
             showOnlyOverlay(statsOverlay);
         });
 
+        openCustomizerBtn.addEventListener('click', () => {
+            sfxClick();
+            vibrate(10);
+            renderCustomizerUI();
+            showOnlyOverlay(customizerOverlay);
+        });
+
+        closeCustomizerBtn.addEventListener('click', () => {
+            sfxClick();
+            vibrate(10);
+            showOnlyOverlay(mainMenuOverlay);
+        });
+
         closeStatsBtn.addEventListener('click', () => {
             sfxClick();
             vibrate(10);
@@ -2502,6 +2875,7 @@
             syncMenuScores();
             syncToggleUI();
             renderStatsModal();
+            renderCustomizerUI();
             setTimeout(() => {
                 resetDataBtn.textContent = 'RESET SAVED DATA';
             }, 1500);
@@ -2559,6 +2933,7 @@
         syncMenuScores();
         syncToggleUI();
         syncMilestoneMeter();
+        renderCustomizerUI();
         requestAnimationFrame(loop);
     </script>
 </body>

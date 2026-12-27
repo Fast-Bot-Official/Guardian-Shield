@@ -3,17 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guardian Shield | Ultra Advanced HUD</title>
+    <title>Guardian Shield | Elite Hacker Terminal</title>
     <style>
         :root {
-            --bg-deep: #030712;
-            --neon-cyan: #06b6d4;
-            --neon-blue: #3b82f6;
-            --neon-purple: #8b5cf6;
-            --neon-pink: #ec4899;
-            --neon-emerald: #10b981;
-            --glass-bg: rgba(15, 23, 42, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.1);
+            --terminal-bg: #050505;
+            --matrix-green: #00ff66;
+            --matrix-dim: #008833;
+            --matrix-glow: rgba(0, 255, 102, 0.4);
+            --matrix-alert: #ff3366;
+            --matrix-warning: #ffcc00;
         }
 
         * {
@@ -23,474 +21,301 @@
         }
 
         body {
-            background-color: var(--bg-deep);
-            color: #f8fafc;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-            overflow-x: hidden;
+            background-color: var(--terminal-bg);
+            color: var(--matrix-green);
+            font-family: 'Courier New', Courier, monospace;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Scanline CRT overlay */
+        body::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 99999;
+            background-size: 100% 3px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* CRT Flicker effect */
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            50% { opacity: 1; }
+            100% { opacity: 0.96; }
+        }
+
+        .terminal-window {
+            width: 90%;
+            max-width: 950px;
+            height: 85vh;
+            background: rgba(5, 5, 5, 0.95);
+            border: 2px solid var(--matrix-green);
+            border-radius: 8px;
+            box-shadow: 0 0 30px var(--matrix-glow), inset 0 0 20px rgba(0, 255, 102, 0.15);
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        /* Animated Background Particles / Grid */
-        .cyber-grid {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-image: 
-                linear-gradient(rgba(6, 182, 212, 0.05) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
-            background-size: 40px 40px;
-            z-index: -2;
-            animation: gridMove 20s linear infinite;
-        }
-
-        @keyframes gridMove {
-            0% { background-position: 0 0; }
-            100% { background-position: 40px 40px; }
-        }
-
-        /* Glowing Ambient Orbs */
-        .orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(80px);
-            z-index: -1;
-            opacity: 0.4;
-            animation: floatOrb 10s ease-in-out infinite alternate;
-        }
-
-        .orb-1 {
-            width: 350px;
-            height: 350px;
-            background: var(--neon-cyan);
-            top: -100px;
-            left: -100px;
-        }
-
-        .orb-2 {
-            width: 400px;
-            height: 400px;
-            background: var(--neon-purple);
-            bottom: -150px;
-            right: -100px;
-            animation-delay: -5s;
-        }
-
-        @keyframes floatOrb {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(30px, 50px) scale(1.1); }
-        }
-
-        /* Main Container & Glassmorphism Card */
-        .container {
-            width: 90%;
-            max-width: 800px;
-            padding: 20px;
-            z-index: 1;
-        }
-
-        .hud-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5),
-                        0 0 30px rgba(6, 182, 212, 0.1);
-            position: relative;
             overflow: hidden;
-            transform: translateY(20px);
-            opacity: 0;
-            animation: cardEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: flicker 0.15s infinite;
         }
 
-        @keyframes cardEntrance {
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        /* Scanline Overlay effect */
-        .hud-card::after {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
-            background-size: 100% 4px;
-            pointer-events: none;
-            opacity: 0.6;
-        }
-
-        /* Header Layout */
-        .header {
+        /* Terminal Top Bar */
+        .terminal-header {
+            background: rgba(0, 255, 102, 0.1);
+            border-bottom: 1px solid var(--matrix-green);
+            padding: 10px 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 20px;
-        }
-
-        .title-group h1 {
-            font-size: 2rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .title-group p {
             font-size: 0.85rem;
-            color: #94a3b8;
-            margin-top: 4px;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
         }
 
-        /* Animated Radar / Shield Badge */
-        .shield-emblem {
-            width: 65px;
-            height: 65px;
+        .terminal-title {
+            color: var(--matrix-green);
+            text-shadow: 0 0 8px var(--matrix-green);
+            font-weight: bold;
+        }
+
+        .terminal-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(6,182,212,0.2) 0%, rgba(139,92,246,0.1) 70%);
-            border: 2px solid var(--neon-cyan);
+            border: 1px solid var(--matrix-green);
+            display: inline-block;
+        }
+
+        .dot.red { border-color: var(--matrix-alert); background: rgba(255,51,102,0.3); }
+        .dot.yellow { border-color: var(--matrix-warning); background: rgba(255,204,0,0.3); }
+        .dot.green { border-color: var(--matrix-green); background: rgba(0,255,102,0.3); }
+
+        /* Terminal Body / Output area */
+        .terminal-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .log-line {
+            margin-bottom: 6px;
+            word-break: break-all;
+            text-shadow: 0 0 5px rgba(0, 255, 102, 0.5);
+        }
+
+        .log-line.accent {
+            color: var(--matrix-warning);
+            text-shadow: 0 0 8px var(--matrix-warning);
+        }
+
+        .log-line.alert {
+            color: var(--matrix-alert);
+            text-shadow: 0 0 8px var(--matrix-alert);
+            font-weight: bold;
+        }
+
+        .log-line.success {
+            color: #00ffff;
+            text-shadow: 0 0 8px #00ffff;
+        }
+
+        /* Command Line Input area */
+        .terminal-input-bar {
+            border-top: 1px solid var(--matrix-dim);
+            padding: 15px 20px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            position: relative;
-            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
-            animation: emblemPulse 3s infinite ease-in-out;
+            background: rgba(0, 20, 5, 0.5);
         }
 
-        @keyframes emblemPulse {
-            0%, 100% { box-shadow: 0 0 15px rgba(6, 182, 212, 0.3), inset 0 0 15px rgba(6, 182, 212, 0.2); }
-            50% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.6), inset 0 0 25px rgba(139, 92, 246, 0.4); }
+        .prompt {
+            color: var(--matrix-green);
+            font-weight: bold;
+            margin-right: 10px;
+            text-shadow: 0 0 5px var(--matrix-green);
         }
 
-        .shield-emblem span {
-            font-size: 1.8rem;
-            animation: shieldFloat 2s infinite ease-in-out alternate;
-        }
-
-        @keyframes shieldFloat {
-            0% { transform: translateY(-2px); }
-            100% { transform: translateY(2px); }
-        }
-
-        /* Dashboard Stats Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-
-        .stat-box {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 14px;
-            padding: 15px 20px;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .stat-box:hover {
-            border-color: var(--neon-cyan);
-            background: rgba(6, 182, 212, 0.05);
-            transform: translateY(-3px);
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #94a3b8;
-        }
-
-        .stat-value {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #f1f5f9;
-            margin-top: 6px;
-        }
-
-        .stat-bar {
-            width: 100%;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 2px;
-            margin-top: 10px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .stat-bar-fill {
-            height: 100%;
-            background: var(--neon-cyan);
-            width: 85%;
-            border-radius: 2px;
-            box-shadow: 0 0 10px var(--neon-cyan);
-            animation: barGlow 2s infinite alternate;
-        }
-
-        @keyframes barGlow {
-            0% { filter: brightness(1); }
-            100% { filter: brightness(1.4); }
-        }
-
-        /* Terminal Console Output */
-        .terminal {
-            background: #020617;
-            border: 1px solid rgba(6, 182, 212, 0.3);
-            border-radius: 12px;
-            padding: 18px;
+        #commandInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--matrix-green);
             font-family: 'Courier New', Courier, monospace;
-            font-size: 0.9rem;
-            color: var(--neon-cyan);
-            height: 110px;
-            overflow-y: hidden;
-            position: relative;
-            margin-bottom: 30px;
-            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+            font-size: 1rem;
+            outline: none;
+            text-shadow: 0 0 5px var(--matrix-green);
         }
 
-        .terminal::before {
-            content: "SECURE_TERMINAL_v4.2 // _";
-            display: block;
-            font-size: 0.7rem;
-            color: #64748b;
-            margin-bottom: 8px;
-            letter-spacing: 1px;
-        }
-
-        #terminalOutput {
-            line-height: 1.5;
-            word-break: break-all;
-        }
-
-        /* Interactive Controls */
-        .control-panel {
+        /* Quick helper command chips */
+        .quick-commands {
+            padding: 8px 20px;
+            background: rgba(0, 10, 2, 0.8);
+            border-top: 1px dashed var(--matrix-dim);
             display: flex;
             gap: 15px;
+            font-size: 0.75rem;
             flex-wrap: wrap;
         }
 
-        .btn {
-            flex: 1;
-            min-width: 180px;
-            padding: 14px 24px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 0.95rem;
-            letter-spacing: 1px;
+        .cmd-chip {
+            color: var(--matrix-dim);
             cursor: pointer;
-            text-transform: uppercase;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border: none;
-            position: relative;
-            overflow: hidden;
+            transition: color 0.2s, text-shadow 0.2s;
         }
 
-        .btn-primary {
-            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
-            color: #0f172a;
-            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+        .cmd-chip:hover {
+            color: var(--matrix-green);
+            text-shadow: 0 0 6px var(--matrix-green);
         }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(6, 182, 212, 0.7);
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
         }
-
-        .btn-secondary {
-            background: transparent;
-            color: #f8fafc;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+        ::-webkit-scrollbar-track {
+            background: var(--terminal-bg);
         }
-
-        .btn-secondary:hover {
-            border-color: var(--neon-purple);
-            background: rgba(139, 92, 246, 0.1);
-            transform: translateY(-2px);
+        ::-webkit-scrollbar-thumb {
+            background: var(--matrix-dim);
+            border-radius: 3px;
         }
-
-        .btn:active {
-            transform: translateY(1px);
-        }
-
-        /* Footer Status Bar */
-        .footer-status {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 25px;
-            font-size: 0.8rem;
-            color: #64748b;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-            padding-top: 15px;
-        }
-
-        .status-dot {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            background: var(--neon-emerald);
-            border-radius: 50%;
-            margin-right: 6px;
-            box-shadow: 0 0 8px var(--neon-emerald);
-            animation: blinkDot 1.5s infinite;
-        }
-
-        @keyframes blinkDot {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        @media (max-width: 600px) {
-            .hud-card { padding: 20px; }
-            .header { flex-direction: column; align-items: flex-start; gap: 15px; }
-            .shield-emblem { align-self: flex-end; margin-top: -55px; }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--matrix-green);
         }
     </style>
 </head>
 <body>
 
-    <div class="cyber-grid"></div>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-
-    <div class="container">
-        <div class="hud-card" id="hudCard">
-            <div class="header">
-                <div class="title-group">
-                    <h1>Guardian Shield</h1>
-                    <p>Advanced Threat Defense & Quantum Mesh</p>
-                </div>
-                <div class="shield-emblem">
-                    <span>🛡️</span>
-                </div>
+    <div class="terminal-window">
+        <div class="terminal-header">
+            <div class="terminal-title">GUARDIAN_SHIELD // SECURE_SHELL v4.8.2</div>
+            <div class="terminal-controls">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
             </div>
+        </div>
 
-            <div class="stats-grid">
-                <div class="stat-box">
-                    <div class="stat-label">Defense Integrity</div>
-                    <div class="stat-value" id="integrityVal">99.98%</div>
-                    <div class="stat-bar"><div class="stat-bar-fill" id="integrityBar"></div></div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Active Node Cluster</div>
-                    <div class="stat-value" id="nodeVal">Alpha-7 (Secured)</div>
-                    <div class="stat-bar"><div class="stat-bar-fill" style="width: 100%; background: var(--neon-purple);"></div></div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Threats Neutralized</div>
-                    <div class="stat-value" id="threatVal">1,402</div>
-                    <div class="stat-bar"><div class="stat-bar-fill" style="width: 92%; background: var(--neon-emerald);"></div></div>
-                </div>
-            </div>
+        <div class="terminal-body" id="terminalBody">
+            <div class="log-line">CONNECTED TO SECURE MESH NODE [ALPHA-7]</div>
+            <div class="log-line">AUTHENTICATION: BYPASS_TOKEN_ACCEPTED [LEVEL_5_CLEARANCE]</div>
+            <div class="log-line success">SYSTEM SECURE. TYPE 'help' OR CLICK COMMANDS BELOW TO RUN DIAGNOSTICS.</div>
+            <br>
+        </div>
 
-            <div class="terminal">
-                <div id="terminalOutput">INITIALIZING GUARDIAN PROTOCOL v4.2... READY FOR COMMAND.</div>
-            </div>
+        <div class="quick-commands">
+            <span>QUICK_CMDS:</span>
+            <span class="cmd-chip" onclick="executeCommand('scan')">[1] scan</span>
+            <span class="cmd-chip" onclick="executeCommand('matrix')">[2] matrix</span>
+            <span class="cmd-chip" onclick="executeCommand('override')">[3] override</span>
+            <span class="cmd-chip" onclick="executeCommand('trace')">[4] trace</span>
+            <span class="cmd-chip" onclick="executeCommand('clear')">[5] clear</span>
+        </div>
 
-            <div class="control-panel">
-                <button class="btn btn-primary" onclick="runFullDiagnostic()">Initiate Deep Scan</button>
-                <button class="btn btn-secondary" onclick="toggleShieldOverload()">Shield Overload</button>
-            </div>
-
-            <div class="footer-status">
-                <div><span class="status-dot"></span><span id="footerText">SYSTEM SECURE // ALL PROTOCOLS ACTIVE</span></div>
-                <div id="clockDisplay">00:00:00</div>
-            </div>
+        <div class="terminal-input-bar">
+            <span class="prompt">root@guardian-shield:~#</span>
+            <input type="text" id="commandInput" autofocus autocomplete="off" spellcheck="false" onkeydown="handleKey(event)">
         </div>
     </div>
 
     <script>
-        // Live Clock
-        setInterval(() => {
-            const now = new Date();
-            document.getElementById('clockDisplay').innerText = now.toTimeString().split(' ')[0];
-        }, 1000);
+        const terminalBody = document.getElementById('terminalBody');
+        const commandInput = document.getElementById('commandInput');
 
-        const logs = [
-            "SCANNING SUBNET 192.168.1.0/24... 0 ANOMALIES FOUND.",
-            "QUANTUM ENCRYPTION KEY ROTATED SUCCESSFULLY.",
-            "FIREWALL REINFORCED WITH ADAPTIVE ML HEURISTICS.",
-            "PACKET INSPECTION COMPLETE: INTEGRITY 100%.",
-            "NEURAL SHIELD MATRIX SYNCHRONIZED ACROSS NODES."
-        ];
+        function appendLog(text, className = '') {
+            const div = document.createElement('div');
+            div.className = `log-line ${className}`;
+            div.innerText = text;
+            terminalBody.appendChild(div);
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
 
-        let logIndex = 0;
-
-        function typeWriterEffect(text, elementId, callback) {
-            const el = document.getElementById(elementId);
-            el.innerText = "";
-            let i = 0;
-            function typing() {
-                if (i < text.length) {
-                    el.innerText += text.charAt(i);
-                    i++;
-                    setTimeout(typing, 20);
-                } else if (callback) {
-                    callback();
+        function handleKey(event) {
+            if (event.key === 'Enter') {
+                const cmd = commandInput.value.trim().toLowerCase();
+                commandInput.value = '';
+                if (cmd) {
+                    appendLog(`root@guardian-shield:~# ${cmd}`);
+                    executeCommand(cmd);
                 }
             }
-            typing();
         }
 
-        function runFullDiagnostic() {
-            const card = document.getElementById('hudCard');
-            const footerText = document.getElementById('footerText');
-            
-            card.style.boxShadow = '0 20px 50px rgba(0, 0, 0, 0.5), 0 0 50px rgba(6, 182, 212, 0.4)';
-            footerText.innerText = "RUNNING DEEP SYSTEM DIAGNOSTIC...";
+        function executeCommand(cmd) {
+            switch(cmd) {
+                case 'help':
+                    appendLog("AVAILABLE COMMANDS:", "accent");
+                    appendLog("  scan      - Run deep network vulnerability scan");
+                    appendLog("  matrix    - Initialize quantum encryption grid stream");
+                    appendLog("  override  - Engage emergency shield overload protocol");
+                    appendLog("  trace     - Trace incoming hostile connection nodes");
+                    appendLog("  clear     - Wipe terminal screen buffer");
+                    break;
 
-            typeWriterEffect("EXECUTING MULTI-LAYER VULNERABILITY ASSESSMENT...", "terminalOutput", () => {
-                setTimeout(() => {
-                    logIndex = (logIndex + 1) % logs.length;
-                    typeWriterEffect(logs[logIndex], "terminalOutput", () => {
-                        card.style.boxShadow = '0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(6, 182, 212, 0.1)';
-                        footerText.innerText = "SYSTEM SECURE // ALL PROTOCOLS ACTIVE";
-                        
-                        // Randomly bump threats
-                        let currentThreats = parseInt(document.getElementById('threatVal').innerText.replace(',', ''));
-                        document.getElementById('threatVal').innerText = (currentThreats + Math.floor(Math.random() * 3) + 1).toLocaleString();
-                    });
-                }, 800);
-            });
-        }
+                case 'scan':
+                    appendLog("INITIATING DEEP PACKET INSPECTION...", "accent");
+                    setTimeout(() => appendLog(" > Checking firewall rules... [OK]"), 300);
+                    setTimeout(() => appendLog(" > Probing subnet 10.0.0.1/16... [0 VULNERABILITIES FOUND]", "success"), 800);
+                    setTimeout(() => appendLog("GUARDIAN SHIELD INTEGRITY: 100% SECURE.", "success"), 1200);
+                    break;
 
-        let isOverloaded = false;
-        function toggleShieldOverload() {
-            isOverloaded = !isOverloaded;
-            const card = document.getElementById('hudCard');
-            const footerText = document.getElementById('footerText');
-            const integrityBar = document.getElementById('integrityBar');
-            
-            if (isOverloaded) {
-                card.style.borderColor = 'var(--neon-pink)';
-                card.style.boxShadow = '0 0 60px rgba(236, 72, 153, 0.5)';
-                integrityBar.style.background = 'var(--neon-pink)';
-                footerText.innerText = "WARNING: MAXIMUM OVERLOAD SHIELD ENGAGED!";
-                typeWriterEffect("CRITICAL: HIGH ENERGY HARMONICS DETECTED. SHIELD OVERLOAD ACTIVE.", "terminalOutput");
-            } else {
-                card.style.borderColor = 'var(--glass-border)';
-                card.style.boxShadow = '0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(6, 182, 212, 0.1)';
-                integrityBar.style.background = 'var(--neon-cyan)';
-                footerText.innerText = "SYSTEM SECURE // ALL PROTOCOLS ACTIVE";
-                typeWriterEffect("SHIELD STABILIZED. RETURNING TO NORMAL OPERATIONAL PARAMETERS.", "terminalOutput");
+                case 'matrix':
+                    appendLog("STREAMING QUANTUM ENCRYPTION NODES...", "accent");
+                    let count = 0;
+                    const interval = setInterval(() => {
+                        const randomHex = Array.from({length: 32}, () => Math.floor(Math.random()*16).toString(16)).join('');
+                        appendLog(`0x${randomHex}`);
+                        count++;
+                        if (count > 6) {
+                            clearInterval(interval);
+                            appendLog("QUANTUM MESH SYNCHRONIZED.", "success");
+                        }
+                    }, 150);
+                    break;
+
+                case 'override':
+                    appendLog("WARNING: OVERRIDE SEQUENCE REQUESTED!", "alert");
+                    setTimeout(() => appendLog(" > Rerouting core auxiliary power to deflector arrays...", "alert"), 400);
+                    setTimeout(() => appendLog("EMERGENCY SHIELD OVERLOAD ACTIVE. MAXIMUM ENERGY RADIANCE REACHED.", "alert"), 900);
+                    break;
+
+                case 'trace':
+                    appendLog("TRACING HOSTILE IP SIGNATURES...", "accent");
+                    setTimeout(() => appendLog(" > Target 1: 185.220.101.5 [BLOCKED BY FIREWALL]", "alert"), 500);
+                    setTimeout(() => appendLog(" > Target 2: 45.154.255.89 [NEUTRALIZED]", "alert"), 1000);
+                    setTimeout(() => appendLog("ALL EXTERNAL INTRUSION ATTEMPTS REPELLED.", "success"), 1400);
+                    break;
+
+                case 'clear':
+                    terminalBody.innerHTML = '';
+                    appendLog("TERMINAL BUFFER CLEARED.");
+                    break;
+
+                default:
+                    appendLog(`command not found: ${cmd}. Type 'help' for available commands.`, "alert");
+                    break;
             }
         }
+
+        // Auto-focus input if clicked anywhere in terminal
+        document.body.addEventListener('click', () => {
+            commandInput.focus();
+        });
     </script>
 </body>
 </html>

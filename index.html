@@ -668,6 +668,42 @@
             margin-top: 1px;
         }
 
+        /* Background Customizer */
+        .bg-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .bg-btn {
+            background: rgba(12, 18, 42, 0.82);
+            border: 1.5px solid rgba(0, 240, 255, 0.3);
+            border-radius: 10px;
+            padding: 8px 4px;
+            cursor: pointer;
+            color: #fff;
+            text-align: center;
+            transition: all 0.18s ease;
+        }
+
+        .bg-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--neon-cyan);
+        }
+
+        .bg-btn.active {
+            border-color: var(--neon-yellow);
+            background: rgba(244, 238, 0, 0.12);
+            box-shadow: 0 0 14px rgba(244, 238, 0, 0.35);
+        }
+
+        .bg-btn .bg-name {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 900;
+        }
+
         /* Toggle Chips & Sliders */
         .chip-row {
             display: flex;
@@ -1106,17 +1142,24 @@
         </div>
     </div>
 
-    <!-- Drone & Trail Customizer Overlay -->
+    <!-- Drone & Trail & Background Customizer Overlay -->
     <div id="customizerOverlay" class="overlay hidden">
         <div class="card">
             <h2 class="section-title">PILOT CUSTOMIZER</h2>
-            <p class="subtitle">Select your cyber drone hull skin and engine particle trail color.</p>
+            <p class="subtitle">Select your cyber drone, engine trail, and environment.</p>
 
             <div class="label-row"><span>DRONE SKIN (UNLOCKS VIA BADGES)</span></div>
             <div class="customizer-row" id="skinGrid"></div>
 
             <div class="label-row"><span>ENGINE TRAIL COLOR</span></div>
             <div class="customizer-row" id="trailGrid"></div>
+
+            <div class="label-row"><span>BACKGROUND</span></div>
+            <div class="bg-grid" id="bgGrid">
+                <button class="bg-btn active" data-bg="city"><span class="bg-name">CITY</span></button>
+                <button class="bg-btn" data-bg="neon"><span class="bg-name">NEON</span></button>
+                <button class="bg-btn" data-bg="void"><span class="bg-name">VOID</span></button>
+            </div>
 
             <div class="btn-stack" style="margin-top:14px;">
                 <button class="btn btn-secondary" id="closeCustomizerBtn">← BACK TO MENU</button>
@@ -1246,7 +1289,7 @@
         // ============================================================
         // CONFIG & DIFFICULTIES
         // ============================================================
-        const SAVE_KEY = 'cyberBirdSave_v5';
+        const SAVE_KEY = 'cyberBirdSave_v6';
 
         const DIFFICULTIES = {
             easy: {
@@ -1366,6 +1409,7 @@
             storyCompletedLevels: [],
             selectedSkin: 'falcon',
             selectedTrail: 'cyan',
+            selectedBackground: 'city',
             bestScores: { easy: 0, normal: 0, hard: 0, insane: 0, impossible: 0 },
             arenaBestScores: { easy: 0, normal: 0, hard: 0, insane: 0, impossible: 0 },
             totalGames: 0,
@@ -1392,6 +1436,7 @@
                     storyCompletedLevels: Array.isArray(parsed.storyCompletedLevels) ? parsed.storyCompletedLevels : [],
                     selectedSkin: SKINS.some(s => s.id === parsed.selectedSkin) ? parsed.selectedSkin : 'falcon',
                     selectedTrail: TRAILS.some(t => t.id === parsed.selectedTrail) ? parsed.selectedTrail : 'cyan',
+                    selectedBackground: ['city', 'neon', 'void'].includes(parsed.selectedBackground) ? parsed.selectedBackground : 'city',
                     bestScores: {
                         easy: Number(parsed.bestScores?.easy) || 0,
                         normal: Number(parsed.bestScores?.normal) || 0,
@@ -1632,6 +1677,7 @@
         const playDailyBtn = document.getElementById('playDailyBtn');
         const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
         const diffButtons = Array.from(document.querySelectorAll('.diff-btn'));
+        const bgButtons = Array.from(document.querySelectorAll('.bg-btn'));
         const storySelectPanel = document.getElementById('storySelectPanel');
         const storyGrid = document.getElementById('storyGrid');
 
@@ -1797,7 +1843,7 @@
         let cutsceneData = null; // { levelNum, title, desc, phase: 'playing'|'victory' }
 
         let activeEnvironment = 'normal';
-        let envTimer = 0;
+        let envTimer = 12;
 
         let shieldActiveTime = 0;
         let multiplierActiveTime = 0;
@@ -1948,6 +1994,9 @@
             diffButtons.forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.diff === activeDiffKey);
             });
+            bgButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.bg === saveData.selectedBackground);
+            });
 
             const isStory = activeGameMode === 'story';
             storySelectPanel.classList.toggle('hidden', !isStory);
@@ -2000,6 +2049,17 @@
                 trailGrid.appendChild(card);
             });
         }
+
+        bgButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                sfxClick();
+                vibrate(10);
+                saveData.selectedBackground = btn.dataset.bg;
+                persistSave();
+                renderCustomizerUI();
+                syncMenuScores();
+            });
+        });
 
         function syncMilestoneMeter() {
             if (activeGameMode === 'story') {
@@ -2187,7 +2247,6 @@
                 isVictory: isVictory
             };
 
-            // Setup cutscene entities positions
             bird.x = width * 0.25;
             bird.y = height * 0.5;
             bird.velocity = 0;
@@ -2207,30 +2266,25 @@
             cutsceneTimer += dt;
             worldTime += dt;
 
-            // Animate bird and son/drone in canvas cutscene
             bird.y = height * 0.5 + Math.sin(worldTime * 4) * 25;
             bird.wingPhase += dt * 16;
 
             if (!cutsceneData.isVictory && cutsceneData.levelNum === 1) {
-                // Kidnapping cutscene: syndicate drone grabs the cyber son bird
                 droneCaptor.x = width * 0.55 + Math.sin(worldTime * 3) * 30;
                 droneCaptor.y = height * 0.42 + Math.cos(worldTime * 2) * 15;
                 sonBird.x = droneCaptor.x;
                 sonBird.y = droneCaptor.y + 24;
             } else if (cutsceneData.isVictory) {
-                // Victory cutscene: cyber bird flies alongside son bird joyfully
                 sonBird.x = bird.x + 90 + Math.sin(worldTime * 5) * 15;
                 sonBird.y = bird.y + Math.cos(worldTime * 4) * 20;
                 sonBird.wingPhase += dt * 18;
             } else {
-                // Standard level briefing cutscene animation
                 droneCaptor.x = width * 0.72;
                 droneCaptor.y = height * 0.4;
                 sonBird.x = width * 0.72;
                 sonBird.y = height * 0.48;
             }
 
-            // Auto transition after 5 seconds or tap/click
             if (cutsceneTimer >= 5.2) {
                 endCutscene();
             }
@@ -2402,7 +2456,6 @@
                     }
                     spawnConfetti(64);
                     sfxMilestone();
-                    // Play victory cutscene then return or next level
                     startCutscene(activeStoryLevelNum, true);
                     return;
                 }
@@ -2952,6 +3005,18 @@
             let skyTop = '#040514';
             let skyMid = '#0b1030';
             let skyBot = '#180a2b';
+            
+            // Background selection
+            if (saveData.selectedBackground === 'neon') {
+                skyTop = '#050414';
+                skyMid = '#100b30';
+                skyBot = '#0a182b';
+            } else if (saveData.selectedBackground === 'void') {
+                skyTop = '#020202';
+                skyMid = '#050505';
+                skyBot = '#080808';
+            }
+
             if (activeEnvironment === 'solar') {
                 skyTop = '#140604';
                 skyMid = '#3a1208';
@@ -2997,7 +3062,9 @@
                 ctx.globalAlpha = 1;
             }
 
+            // Grid rendering
             ctx.strokeStyle = activeEnvironment === 'glitch' ? 'rgba(168,85,247,0.1)' : 'rgba(0, 240, 255, 0.05)';
+            if (saveData.selectedBackground === 'void') ctx.strokeStyle = 'rgba(255,255,255,0.03)';
             ctx.lineWidth = 1;
             const gs = 44;
             for (let x = -gridScroll; x < width + gs; x += gs) {
@@ -3025,27 +3092,29 @@
             }
 
             const baseLine = height - groundHeight;
-            cityBack.forEach(b => {
-                ctx.fillStyle = 'rgba(13, 18, 48, 0.78)';
-                ctx.fillRect(b.x, baseLine - b.h, b.w, b.h);
-                if (b.lit) {
-                    ctx.fillStyle = `${diff.color}28`;
-                    ctx.fillRect(b.x, baseLine - b.h, b.w, 2);
-                }
-            });
-
-            cityFront.forEach(b => {
-                ctx.fillStyle = 'rgba(8, 12, 32, 0.92)';
-                ctx.fillRect(b.x, baseLine - b.h, b.w, b.h);
-                ctx.fillStyle = `${diff.pipeColor}38`;
-                ctx.fillRect(b.x, baseLine - b.h, b.w, 2);
-                b.windows.forEach(win => {
-                    const wx = b.x + 8 + win.c * 14;
-                    const wy = baseLine - b.h + 12 + win.r * 18;
-                    ctx.fillStyle = win.alt ? `${diff.pipeColor}33` : `${diff.color}30`;
-                    ctx.fillRect(wx, wy, 7, 9);
+            if (saveData.selectedBackground !== 'void') {
+                cityBack.forEach(b => {
+                    ctx.fillStyle = 'rgba(13, 18, 48, 0.78)';
+                    ctx.fillRect(b.x, baseLine - b.h, b.w, b.h);
+                    if (b.lit) {
+                        ctx.fillStyle = `${diff.color}28`;
+                        ctx.fillRect(b.x, baseLine - b.h, b.w, 2);
+                    }
                 });
-            });
+
+                cityFront.forEach(b => {
+                    ctx.fillStyle = 'rgba(8, 12, 32, 0.92)';
+                    ctx.fillRect(b.x, baseLine - b.h, b.w, b.h);
+                    ctx.fillStyle = `${diff.pipeColor}38`;
+                    ctx.fillRect(b.x, baseLine - b.h, b.w, 2);
+                    b.windows.forEach(win => {
+                        const wx = b.x + 8 + win.c * 14;
+                        const wy = baseLine - b.h + 12 + win.r * 18;
+                        ctx.fillStyle = win.alt ? `${diff.pipeColor}33` : `${diff.color}30`;
+                        ctx.fillRect(wx, wy, 7, 9);
+                    });
+                });
+            }
 
             if (gameState === 'CUTSCENE') {
                 drawCutsceneScene();
@@ -3157,11 +3226,8 @@
             ctx.restore();
         }
 
-        // Render actual cutscene action scene with Cyber Bird, Son Bird & Syndicate Drones
         function drawCutsceneScene() {
             const diff = getDiff();
-
-            // Draw parent Cyber Bird
             ctx.save();
             ctx.translate(bird.x, bird.y);
             ctx.shadowBlur = 20;
@@ -3176,7 +3242,6 @@
             ctx.fill();
             ctx.restore();
 
-            // Draw Son Cyber Bird (smaller glowing drone bird)
             ctx.save();
             ctx.translate(sonBird.x, sonBird.y);
             ctx.shadowBlur = 16;
@@ -3190,7 +3255,6 @@
             ctx.fill();
             ctx.restore();
 
-            // Draw Syndicate Captor Drone if not victory
             if (!cutsceneData.isVictory) {
                 ctx.save();
                 ctx.translate(droneCaptor.x, droneCaptor.y);
@@ -3205,7 +3269,6 @@
                 ctx.restore();
             }
 
-            // Draw Cutscene Dialog / Banner overlay inside canvas
             ctx.save();
             ctx.fillStyle = 'rgba(7, 10, 26, 0.88)';
             ctx.strokeStyle = cutsceneData.isVictory ? '#00ff9d' : '#00f0ff';

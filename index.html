@@ -476,6 +476,51 @@
             color: #9ec5d8;
         }
 
+        /* Daily Challenge Seed Banner */
+        .daily-banner {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(0, 240, 255, 0.15));
+            border: 1.5px dashed var(--neon-violet);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .daily-info .daily-title {
+            font-size: 0.76rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #f3e8ff;
+        }
+
+        .daily-info .daily-seed-text {
+            font-size: 0.64rem;
+            color: #d8b4fe;
+            margin-top: 2px;
+        }
+
+        .daily-btn {
+            background: var(--neon-violet);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(168, 85, 247, 0.5);
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+
+        .daily-btn:hover {
+            transform: scale(1.04);
+            filter: brightness(1.1);
+        }
+
         /* Difficulty Grid */
         .diff-grid {
             display: grid;
@@ -552,6 +597,11 @@
             box-shadow: 0 0 14px rgba(244, 238, 0, 0.25);
         }
 
+        .custom-card.locked {
+            opacity: 0.6;
+            border-style: dashed;
+        }
+
         .custom-card .cc-title {
             display: block;
             font-size: 0.74rem;
@@ -567,7 +617,7 @@
             margin-top: 1px;
         }
 
-        /* Toggle Chips */
+        /* Toggle Chips & Sliders */
         .chip-row {
             display: flex;
             justify-content: center;
@@ -599,6 +649,38 @@
         .chip:hover {
             transform: translateY(-1px);
             border-color: var(--neon-cyan);
+        }
+
+        .audio-sliders-panel {
+            background: rgba(10, 16, 38, 0.82);
+            border: 1.5px solid rgba(0, 240, 255, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .slider-group {
+            margin-bottom: 8px;
+        }
+        .slider-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #a8d5e8;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        .slider-input {
+            width: 100%;
+            accent-color: var(--neon-cyan);
+            cursor: pointer;
         }
 
         /* Buttons */
@@ -895,6 +977,15 @@
             <h1 class="game-title">CYBER BIRD</h1>
             <p class="subtitle">Power-ups, solar flares, obstacle arena &amp; drone customizer.</p>
 
+            <!-- Daily Challenge Banner -->
+            <div class="daily-banner">
+                <div class="daily-info">
+                    <div class="daily-title">⚡ DAILY CHALLENGE</div>
+                    <div class="daily-seed-text" id="dailySeedLabel">Seed: LOADING...</div>
+                </div>
+                <button class="daily-btn" id="playDailyBtn">PLAY SEED</button>
+            </div>
+
             <div class="label-row">
                 <span>SELECT GAME MODE</span>
             </div>
@@ -950,7 +1041,7 @@
                 </div>
             </div>
 
-            <div class="controls-hint">Tap / Click / Space / ↑ to Fly &bull; P / Esc to Pause</div>
+            <div class="controls-hint">Tap / Click / Space / ↑ / Swipe Up/Down to Fly &bull; P / Esc to Pause</div>
         </div>
     </div>
 
@@ -960,7 +1051,7 @@
             <h2 class="section-title">PILOT CUSTOMIZER</h2>
             <p class="subtitle">Select your cyber drone hull skin and engine particle trail color.</p>
 
-            <div class="label-row"><span>DRONE SKIN</span></div>
+            <div class="label-row"><span>DRONE SKIN (UNLOCKS VIA BADGES)</span></div>
             <div class="customizer-row" id="skinGrid"></div>
 
             <div class="label-row"><span>ENGINE TRAIL COLOR</span></div>
@@ -1025,6 +1116,18 @@
                 </div>
             </div>
 
+            <!-- Audio Volume Sliders Panel -->
+            <div class="audio-sliders-panel">
+                <div class="slider-group">
+                    <div class="slider-label"><span>MUSIC VOLUME</span><span id="musicVolVal">80%</span></div>
+                    <input type="range" min="0" max="100" value="80" class="slider-input" id="musicSlider">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span>SFX VOLUME</span><span id="sfxVolVal">90%</span></div>
+                    <input type="range" min="0" max="100" value="90" class="slider-input" id="sfxSlider">
+                </div>
+            </div>
+
             <div class="chip-row">
                 <button class="chip" id="pauseSfxChip">🔊 SFX: ON</button>
                 <button class="chip" id="pauseVibChip">📳 HAPTICS: ON</button>
@@ -1082,7 +1185,7 @@
         // ============================================================
         // CONFIG & DIFFICULTIES
         // ============================================================
-        const SAVE_KEY = 'cyberBirdSave_v3';
+        const SAVE_KEY = 'cyberBirdSave_v4';
 
         const DIFFICULTIES = {
             easy: {
@@ -1147,20 +1250,22 @@
                 pipeColor: '#ffd700',
                 gravity: 2100,
                 lift: -575,
-                speed: 430, // Extremely fast player speed!
+                speed: 430,
                 gapRatio: 0.175,
                 minGap: 108,
                 spawnInterval: 0.92,
-                movePipes: true, // Moving pipes / obstacles!
+                movePipes: true,
                 moveAmp: 92,
                 speedGain: 7.2
             }
         };
 
         const SKINS = [
-            { id: 'falcon', name: 'Neon Falcon', color: '#00f0ff', secondary: '#0055ff' },
-            { id: 'glider', name: 'Quantum Glider', color: '#00ff9d', secondary: '#00b4d8' },
-            { id: 'phoenix', name: 'Matrix Phoenix', color: '#ff007f', secondary: '#7209b7' }
+            { id: 'falcon', name: 'Neon Falcon', color: '#00f0ff', secondary: '#0055ff', unlockScore: 0 },
+            { id: 'glider', name: 'Quantum Glider', color: '#00ff9d', secondary: '#00b4d8', unlockScore: 10 },
+            { id: 'phoenix', name: 'Cyber Phoenix', color: '#ff8a00', secondary: '#ff0055', unlockScore: 25 },
+            { id: 'vector', name: 'Star Vector', color: '#a855f7', secondary: '#00f0ff', unlockScore: 50 },
+            { id: 'nebula', name: 'Nebula Jet', color: '#ffd700', secondary: '#ff007f', unlockScore: 75 }
         ];
 
         const TRAILS = [
@@ -1181,7 +1286,7 @@
         ];
 
         const DEFAULT_SAVE = {
-            selectedGameMode: 'classic', // 'classic' or 'arena'
+            selectedGameMode: 'classic',
             selectedDifficulty: 'normal',
             selectedSkin: 'falcon',
             selectedTrail: 'cyan',
@@ -1191,11 +1296,13 @@
             totalPassed: 0,
             unlockedMilestones: [],
             sfx: true,
-            haptics: true
+            haptics: true,
+            musicVolume: 0.8,
+            sfxVolume: 0.9
         };
 
         // ============================================================
-        // LOCAL STORAGE HELPERS
+        // LOCAL STORAGE & SEED HELPERS
         // ============================================================
         function loadSave() {
             try {
@@ -1225,7 +1332,9 @@
                     totalPassed: Number(parsed.totalPassed) || 0,
                     unlockedMilestones: Array.isArray(parsed.unlockedMilestones) ? parsed.unlockedMilestones : [],
                     sfx: parsed.sfx !== false,
-                    haptics: parsed.haptics !== false
+                    haptics: parsed.haptics !== false,
+                    musicVolume: typeof parsed.musicVolume === 'number' ? parsed.musicVolume : 0.8,
+                    sfxVolume: typeof parsed.sfxVolume === 'number' ? parsed.sfxVolume : 0.9
                 };
             } catch {
                 return structuredCloneSafe(DEFAULT_SAVE);
@@ -1240,7 +1349,7 @@
             try {
                 localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
             } catch {
-                // Ignore storage quota / privacy mode errors
+                // Ignore
             }
         }
 
@@ -1255,6 +1364,42 @@
         }
 
         let saveData = loadSave();
+
+        // Daily Seed generator (based on today's date string YYYY-MM-DD)
+        function getDailyDateString() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        let currentDailySeed = 0;
+        let isDailyRun = false;
+
+        function computeDailySeedNumber() {
+            const str = getDailyDateString();
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                hash |= 0;
+            }
+            return Math.abs(hash);
+        }
+
+        // Pseudo-random number generator for seeded daily runs
+        let seededRandomState = 12345;
+        function seededRandom() {
+            seededRandomState = (seededRandomState * 9301 + 49297) % 233280;
+            return seededRandomState / 233280;
+        }
+
+        function initDailyRun() {
+            isDailyRun = true;
+            currentDailySeed = computeDailySeedNumber();
+            seededRandomState = currentDailySeed;
+            startGame();
+        }
 
         // ============================================================
         // AUDIO & BACKGROUND MUSIC SYNTH
@@ -1281,6 +1426,7 @@
         }
 
         function playTone(freq, endFreq, duration, type = 'sine', volume = 0.08, delay = 0) {
+            if (!saveData.sfx) return;
             const ac = ensureAudio();
             if (!ac) return;
             try {
@@ -1292,8 +1438,9 @@
                 if (endFreq && endFreq !== freq) {
                     osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
                 }
+                const vol = volume * saveData.sfxVolume;
                 gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.012);
                 gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
                 osc.connect(gain);
                 gain.connect(ac.destination);
@@ -1305,23 +1452,24 @@
         }
 
         function startBgm() {
-            if (!saveData.sfx) return;
+            if (!saveData.sfx || saveData.musicVolume <= 0) return;
             const ac = ensureAudio();
             if (!ac) return;
             if (bgmInterval) return;
 
             bgmStep = 0;
             bgmInterval = setInterval(() => {
-                if (!saveData.sfx) return;
+                if (!saveData.sfx || saveData.musicVolume <= 0) return;
                 const note = BGM_NOTES[bgmStep % BGM_NOTES.length];
                 const bass = BGM_BASS[Math.floor(bgmStep / 2) % BGM_BASS.length];
+                const mVol = saveData.musicVolume;
 
-                playTone(note * 2, note * 2.02, 0.14, 'sawtooth', 0.035);
+                playTone(note * 2, note * 2.02, 0.14, 'sawtooth', 0.035 * mVol);
                 if (bgmStep % 2 === 0) {
-                    playTone(bass, bass * 0.98, 0.22, 'triangle', 0.05);
+                    playTone(bass, bass * 0.98, 0.22, 'triangle', 0.05 * mVol);
                 }
                 if (bgmStep % 4 === 2) {
-                    playTone(800, 200, 0.04, 'square', 0.018);
+                    playTone(800, 200, 0.04, 'square', 0.018 * mVol);
                 }
                 bgmStep++;
             }, 125);
@@ -1334,39 +1482,29 @@
             }
         }
 
-        function sfxFlap() {
-            playTone(300, 580, 0.09, 'triangle', 0.07);
-        }
-
+        function sfxFlap() { playTone(300, 580, 0.09, 'triangle', 0.07); }
         function sfxScore() {
             playTone(620, 880, 0.08, 'sine', 0.07);
             playTone(930, 1080, 0.09, 'sine', 0.05, 0.045);
         }
-
         function sfxPowerup() {
             playTone(440, 880, 0.25, 'triangle', 0.09);
             playTone(880, 1320, 0.25, 'sine', 0.07, 0.08);
         }
-
         function sfxEmp() {
             playTone(280, 70, 0.45, 'sawtooth', 0.14);
             playTone(520, 110, 0.35, 'square', 0.1, 0.05);
         }
-
         function sfxMilestone() {
             const notes = [523.25, 659.25, 783.99, 1046.5];
             notes.forEach((n, i) => playTone(n, n * 1.02, 0.22, 'triangle', 0.09, i * 0.07));
         }
-
         function sfxCrash() {
             playTone(220, 42, 0.42, 'sawtooth', 0.15);
             playTone(140, 30, 0.35, 'square', 0.10, 0.03);
             playTone(90, 20, 0.48, 'sawtooth', 0.12, 0.08);
         }
-
-        function sfxClick() {
-            playTone(480, 600, 0.045, 'sine', 0.045);
-        }
+        function sfxClick() { playTone(480, 600, 0.045, 'sine', 0.045); }
 
         function vibrate(pattern) {
             if (!saveData.haptics) return;
@@ -1375,7 +1513,7 @@
                     navigator.vibrate(pattern);
                 }
             } catch {
-                // Ignore unsupported platforms
+                // Ignore
             }
         }
 
@@ -1412,12 +1550,19 @@
         const gameOverOverlay = document.getElementById('gameOverOverlay');
 
         const menuOverallBest = document.getElementById('menuOverallBest');
+        const dailySeedLabel = document.getElementById('dailySeedLabel');
+        const playDailyBtn = document.getElementById('playDailyBtn');
         const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
         const diffButtons = Array.from(document.querySelectorAll('.diff-btn'));
         const menuSfxChip = document.getElementById('menuSfxChip');
         const menuVibChip = document.getElementById('menuVibChip');
         const pauseSfxChip = document.getElementById('pauseSfxChip');
         const pauseVibChip = document.getElementById('pauseVibChip');
+
+        const musicSlider = document.getElementById('musicSlider');
+        const sfxSlider = document.getElementById('sfxSlider');
+        const musicVolVal = document.getElementById('musicVolVal');
+        const sfxVolVal = document.getElementById('sfxVolVal');
 
         const playBtn = document.getElementById('playBtn');
         const openStatsBtn = document.getElementById('openStatsBtn');
@@ -1539,7 +1684,7 @@
         }
 
         // ============================================================
-        // GAME STATE & NEW FEATURE SYSTEMS
+        // GAME STATE & FEATURE SYSTEMS
         // ============================================================
         let gameState = 'MENU';
         let statsReturnTo = 'MENU';
@@ -1547,7 +1692,7 @@
         let currentBestAtStart = 0;
         let beatBestTriggered = false;
         let activeDiffKey = saveData.selectedDifficulty;
-        let activeGameMode = saveData.selectedGameMode; // 'classic' or 'arena'
+        let activeGameMode = saveData.selectedGameMode;
         let worldTime = 0;
         let gridScroll = 0;
         let spawnTimer = 0;
@@ -1565,11 +1710,9 @@
         let deathDelayTimer = 0;
         let isDying = false;
 
-        // Environmental Hazards (Solar Flare / Glitch Storm)
-        let activeEnvironment = 'normal'; // 'normal', 'solar', 'glitch'
+        let activeEnvironment = 'normal';
         let envTimer = 0;
 
-        // Powerup Timers & States
         let shieldActiveTime = 0;
         let multiplierActiveTime = 0;
 
@@ -1585,7 +1728,7 @@
         };
 
         let pipes = [];
-        let obstacles = []; // Used in Obstacle Arena mode
+        let obstacles = [];
         let powerups = [];
         let particles = [];
         let debris = [];
@@ -1622,6 +1765,10 @@
             return prev;
         }
 
+        function getMaxUnlockedScore() {
+            return Math.max(getOverallBest(), saveData.totalPassed, ...saveData.unlockedMilestones);
+        }
+
         // ============================================================
         // UI SYNC
         // ============================================================
@@ -1631,7 +1778,7 @@
             document.documentElement.style.setProperty('--pipe-accent', diff.pipeColor);
             hudDiffDot.style.background = diff.color;
             hudDiffDot.style.boxShadow = `0 0 10px ${diff.color}`;
-            hudDiffLabel.textContent = `${activeGameMode === 'arena' ? 'ARENA • ' : ''}${diff.label}`;
+            hudDiffLabel.textContent = `${isDailyRun ? 'DAILY SEED • ' : (activeGameMode === 'arena' ? 'ARENA • ' : '')}${diff.label}`;
         }
 
         function syncToggleUI() {
@@ -1648,11 +1795,19 @@
             pauseVibChip.classList.toggle('off', !saveData.haptics);
 
             hudSoundBtn.textContent = saveData.sfx ? '🔊' : '🔇';
+
+            const mPct = Math.round(saveData.musicVolume * 100);
+            const sPct = Math.round(saveData.sfxVolume * 100);
+            musicSlider.value = mPct;
+            sfxSlider.value = sPct;
+            musicVolVal.textContent = `${mPct}%`;
+            sfxVolVal.textContent = `${sPct}%`;
         }
 
         function syncMenuScores() {
             const activeBestMap = getCurrentBestScoresMap();
             menuOverallBest.textContent = `OVERALL BEST: ${getOverallBest()}`;
+            dailySeedLabel.textContent = `Seed #${computeDailySeedNumber()} (${getDailyDateString()})`;
             for (const key of Object.keys(DIFFICULTIES)) {
                 const el = document.getElementById(`best-${key}`);
                 if (el) el.textContent = `Best: ${activeBestMap[key] || 0}`;
@@ -1667,15 +1822,21 @@
         }
 
         function renderCustomizerUI() {
+            const maxScore = getMaxUnlockedScore();
             skinGrid.innerHTML = '';
             SKINS.forEach(skin => {
                 const active = saveData.selectedSkin === skin.id;
+                const unlocked = maxScore >= skin.unlockScore;
                 const card = document.createElement('div');
-                card.className = `custom-card ${active ? 'active' : ''}`;
-                card.innerHTML = `<span class="cc-title" style="color:${skin.color}">${skin.name}</span><span class="cc-desc">Hull Skin</span>`;
+                card.className = `custom-card ${active ? 'active' : ''} ${!unlocked ? 'locked' : ''}`;
+                card.innerHTML = `<span class="cc-title" style="color:${skin.color}">${skin.name}</span><span class="cc-desc">${unlocked ? 'Hull Skin' : `Req: ${skin.unlockScore} pts`}</span>`;
                 card.addEventListener('click', () => {
                     sfxClick();
                     vibrate(10);
+                    if (!unlocked) {
+                        spawnFloatingText(width / 2, height * 0.35, `LOCKED! Reach ${skin.unlockScore} pts to unlock`, '#ff2e55', 18);
+                        return;
+                    }
                     saveData.selectedSkin = skin.id;
                     persistSave();
                     renderCustomizerUI();
@@ -1748,22 +1909,11 @@
         }
 
         function spawnShockwave(x, y, color, maxRadius = 190, lineWidth = 4) {
-            shockwaves.push({
-                x, y, color,
-                r: 14,
-                maxR: maxRadius,
-                lineWidth,
-                alpha: 1
-            });
+            shockwaves.push({ x, y, color, r: 14, maxR: maxRadius, lineWidth, alpha: 1 });
         }
 
         function spawnFloatingText(x, y, text, color = '#f4ee00', size = 22) {
-            floatingTexts.push({
-                x, y, text, color, size,
-                vy: -78,
-                life: 0,
-                maxLife: 0.95
-            });
+            floatingTexts.push({ x, y, text, color, size, vy: -78, life: 0, maxLife: 0.95 });
         }
 
         function spawnBurst(x, y, count, color, speed = 220, size = 4) {
@@ -1881,8 +2031,12 @@
             deathDelayTimer = 0;
             activeEnvironment = 'normal';
             envTimer = 12;
-            shieldActiveTime = 5.0; // Guardian Shield automatically active for the first 5 seconds of flight!
+            shieldActiveTime = 5.0;
             multiplierActiveTime = 0;
+
+            if (isDailyRun) {
+                seededRandomState = currentDailySeed;
+            }
 
             bird.x = Math.min(160, Math.max(76, width * 0.24));
             bird.y = height * 0.43;
@@ -1954,6 +2108,7 @@
             stopBgm();
             sfxClick();
             isDying = false;
+            isDailyRun = false;
             gameState = 'MENU';
             pipes = [];
             obstacles = [];
@@ -1978,7 +2133,6 @@
         function triggerCrash() {
             if (isDying || gameState !== 'PLAYING') return;
 
-            // Guardian Shield protection: if shieldActiveTime > 0, bypass collision/crash and absorb the hit!
             if (shieldActiveTime > 0) {
                 shieldActiveTime = 0;
                 sfxEmp();
@@ -2013,22 +2167,24 @@
             const activeBestMap = getCurrentBestScoresMap();
             const prevBest = activeBestMap[activeDiffKey] || 0;
             const isNewBest = score > prevBest;
-            if (isNewBest) {
+            if (isNewBest && !isDailyRun) {
                 activeBestMap[activeDiffKey] = score;
             }
-            saveData.totalGames += 1;
-            saveData.totalPassed += score;
+            if (!isDailyRun) {
+                saveData.totalGames += 1;
+                saveData.totalPassed += score;
+            }
             persistSave();
 
             const nextMs = getNextMilestone(score);
-            newBestPill.classList.toggle('hidden', !isNewBest);
-            gameOverSubtitle.textContent = isNewBest
-                ? `Outstanding flight! You shattered your ${activeGameMode === 'arena' ? 'Arena ' : ''}${getDiff().label} record.`
-                : `Firewall impact detected. Stay sharp and reboot!`;
+            newBestPill.classList.toggle('hidden', !isNewBest || isDailyRun);
+            gameOverSubtitle.textContent = isDailyRun
+                ? `Daily Seed #${currentDailySeed} Run Completed with score ${score}!`
+                : (isNewBest ? `Outstanding flight! You shattered your record.` : `Firewall impact detected. Stay sharp and reboot!`);
             goScoreEl.textContent = score;
-            goBestEl.textContent = activeBestMap[activeDiffKey];
-            goBestLabel.textContent = `${activeGameMode === 'arena' ? 'Arena ' : ''}${getDiff().label} Best`;
-            goDiffEl.textContent = `${activeGameMode === 'arena' ? 'ARENA ' : ''}${getDiff().label}`;
+            goBestEl.textContent = isDailyRun ? currentDailySeed : activeBestMap[activeDiffKey];
+            goBestLabel.textContent = isDailyRun ? 'Daily Seed #ID' : `${activeGameMode === 'arena' ? 'Arena ' : ''}${getDiff().label} Best`;
+            goDiffEl.textContent = `${isDailyRun ? 'DAILY • ' : (activeGameMode === 'arena' ? 'ARENA ' : '')}${getDiff().label}`;
             goDiffEl.style.color = getDiff().color;
             goNextMsEl.textContent = `${nextMs.icon} ${nextMs.score}`;
 
@@ -2066,7 +2222,8 @@
             const margin = Math.max(66, height * 0.11);
             const playable = height - groundHeight;
             const maxTop = playable - gap - margin;
-            const topHeight = margin + Math.random() * Math.max(20, maxTop - margin);
+            const randVal = isDailyRun ? seededRandom() : Math.random();
+            const topHeight = margin + randVal * Math.max(20, maxTop - margin);
             const pipeWidth = Math.max(60, Math.min(78, width * 0.13));
 
             const isBossWave = (score > 0 && score % 25 === 0);
@@ -2079,21 +2236,21 @@
                 gap: isBossWave ? gap * 0.82 : gap,
                 passed: false,
                 isBoss: isBossWave,
-                movePhase: Math.random() * Math.PI * 2,
-                moveSpeed: (diff.movePipes || isBossWave) ? (1.8 + Math.random() * 1.1) : 0,
+                movePhase: randVal * Math.PI * 2,
+                moveSpeed: (diff.movePipes || isBossWave) ? (1.8 + randVal * 1.1) : 0,
                 moveAmp: (diff.movePipes || isBossWave) ? Math.min(diff.moveAmp * 1.25, Math.max(22, (playable - gap - margin * 2) * 0.45)) : 0,
                 passFlash: 0
             });
 
-            if (Math.random() < 0.38) {
+            if (randVal < 0.38) {
                 const types = ['shield', 'emp', 'multiplier'];
-                const pType = types[Math.floor(Math.random() * types.length)];
+                const pType = types[Math.floor(randVal * 3 * 0.99)];
                 powerups.push({
                     x: width + 24 + pipeWidth * 0.5,
                     y: topHeight + (isBossWave ? gap * 0.82 : gap) * 0.5,
                     type: pType,
                     radius: 14,
-                    bobPhase: Math.random() * Math.PI * 2
+                    bobPhase: randVal * Math.PI * 2
                 });
             }
         }
@@ -2101,10 +2258,11 @@
         function spawnObstacleArenaItem() {
             const diff = getDiff();
             const playable = height - groundHeight;
-            const size = 36 + Math.random() * 32;
-            const yPos = Math.max(70, Math.random() * (playable - 140));
+            const randVal = isDailyRun ? seededRandom() : Math.random();
+            const size = 36 + randVal * 32;
+            const yPos = Math.max(70, randVal * (playable - 140));
             const types = ['spike', 'spinner', 'mine'];
-            const type = types[Math.floor(Math.random() * types.length)];
+            const type = types[Math.floor(randVal * 3 * 0.99)];
 
             obstacles.push({
                 x: width + 30,
@@ -2113,21 +2271,21 @@
                 h: size,
                 radius: size * 0.45,
                 type: type,
-                rot: Math.random() * Math.PI * 2,
-                vrot: (Math.random() - 0.5) * 4,
+                rot: randVal * Math.PI * 2,
+                vrot: (randVal - 0.5) * 4,
                 passed: false,
                 passFlash: 0
             });
 
-            if (Math.random() < 0.35) {
+            if (randVal < 0.35) {
                 const types = ['shield', 'emp', 'multiplier'];
-                const pType = types[Math.floor(Math.random() * types.length)];
+                const pType = types[Math.floor(randVal * 3 * 0.99)];
                 powerups.push({
                     x: width + 30,
-                    y: Math.max(80, Math.random() * (playable - 100)),
+                    y: Math.max(80, randVal * (playable - 100)),
                     type: pType,
                     radius: 14,
-                    bobPhase: Math.random() * Math.PI * 2
+                    bobPhase: randVal * Math.PI * 2
                 });
             }
         }
@@ -2197,7 +2355,7 @@
                 updatePowerupHUD();
             }
 
-            if (gameState === 'PLAYING' && !isDying) {
+            if (gameState === 'PLAYING' && !isDying && !isDailyRun) {
                 envTimer -= dt;
                 if (envTimer <= 0) {
                     const envs = ['normal', 'solar', 'glitch'];
@@ -2353,7 +2511,6 @@
             }
 
             if (activeGameMode === 'arena') {
-                // Obstacle Arena Logic
                 for (let i = obstacles.length - 1; i >= 0; i--) {
                     const obs = obstacles[i];
                     obs.x -= activeSpeed * dt;
@@ -2382,7 +2539,7 @@
                         sfxScore();
                         vibrate(10);
 
-                        if (score > currentBestAtStart) {
+                        if (!isDailyRun && score > currentBestAtStart) {
                             bestLive.textContent = `BEST ${score}`;
                             if (currentBestAtStart > 0 && !beatBestTriggered) {
                                 triggerNewBestCelebration();
@@ -2404,7 +2561,6 @@
                     }
                 }
             } else {
-                // Classic Pipe Flight Logic
                 for (let i = pipes.length - 1; i >= 0; i--) {
                     const p = pipes[i];
                     p.x -= activeSpeed * dt;
@@ -2441,7 +2597,7 @@
                         sfxScore();
                         vibrate(10);
 
-                        if (score > currentBestAtStart) {
+                        if (!isDailyRun && score > currentBestAtStart) {
                             bestLive.textContent = `BEST ${score}`;
                             if (currentBestAtStart > 0 && !beatBestTriggered) {
                                 triggerNewBestCelebration();
@@ -2833,7 +2989,6 @@
                 ctx.strokeRect(-obs.radius * 0.3, -obs.radius, obs.radius * 0.6, obs.radius * 2);
                 ctx.strokeRect(-obs.radius, -obs.radius * 0.3, obs.radius * 2, obs.radius * 0.6);
             } else {
-                // Mine / Octagon
                 ctx.beginPath();
                 for (let i = 0; i < 6; i++) {
                     const angle = (Math.PI * 2 * i) / 6;
@@ -3050,7 +3205,32 @@
         menuVibChip.addEventListener('click', toggleHaptics);
         pauseVibChip.addEventListener('click', toggleHaptics);
 
-        playBtn.addEventListener('click', startGame);
+        musicSlider.addEventListener('input', (e) => {
+            saveData.musicVolume = Number(e.target.value) / 100;
+            persistSave();
+            musicVolVal.textContent = `${e.target.value}%`;
+            if (saveData.musicVolume > 0 && gameState === 'PLAYING' && !bgmInterval) {
+                startBgm();
+            } else if (saveData.musicVolume === 0) {
+                stopBgm();
+            }
+        });
+
+        sfxSlider.addEventListener('input', (e) => {
+            saveData.sfxVolume = Number(e.target.value) / 100;
+            persistSave();
+            sfxVolVal.textContent = `${e.target.value}%`;
+        });
+
+        playBtn.addEventListener('click', () => {
+            isDailyRun = false;
+            startGame();
+        });
+
+        playDailyBtn.addEventListener('click', () => {
+            initDailyRun();
+        });
+
         pauseBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             pauseGame();
@@ -3134,11 +3314,31 @@
             }, 1500);
         });
 
+        // Touch & Swipe Controls (Upward / Downward swipe support)
+        let touchStartX = 0;
+        let touchStartY = 0;
+
         canvas.addEventListener('touchstart', (e) => {
             lastTouchTime = Date.now();
+            if (e.touches.length > 0) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }
             if (gameState === 'PLAYING') {
                 e.preventDefault();
                 flap();
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (gameState === 'PLAYING' && e.touches.length > 0) {
+                e.preventDefault();
+                const currentY = e.touches[0].clientY;
+                const dy = currentY - touchStartY;
+                if (Math.abs(dy) > 35) {
+                    flap();
+                    touchStartY = currentY;
+                }
             }
         }, { passive: false });
 
@@ -3157,6 +3357,11 @@
                     if (!e.repeat) flap();
                 } else if (gameState === 'PAUSED' && e.code === 'Space') {
                     beginResume();
+                }
+            } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+                e.preventDefault();
+                if (gameState === 'PLAYING') {
+                    bird.velocity += 180;
                 }
             } else if (e.code === 'KeyP' || e.code === 'Escape') {
                 if (gameState === 'PLAYING' || gameState === 'COUNTDOWN') {

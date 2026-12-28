@@ -1778,7 +1778,7 @@
             deathDelayTimer = 0;
             activeEnvironment = 'normal';
             envTimer = 12;
-            shieldActiveTime = 0;
+            shieldActiveTime = 5.0; // Guardian Shield automatically active for the first 5 seconds of flight!
             multiplierActiveTime = 0;
 
             bird.x = Math.min(160, Math.max(76, width * 0.24));
@@ -1871,13 +1871,14 @@
         function triggerCrash() {
             if (isDying || gameState !== 'PLAYING') return;
 
-            // Consume Data Shield if active!
+            // Guardian Shield protection: if shieldActiveTime > 0, bypass collision/crash and consume/absorb the hit!
             if (shieldActiveTime > 0) {
                 shieldActiveTime = 0;
                 sfxEmp();
-                addShake(10, 0.3);
-                flashScreen('rgba(0,240,255,0.4)', 180);
-                spawnShockwave(bird.x, bird.y, '#00f0ff', 180, 4);
+                addShake(12, 0.35);
+                flashScreen('rgba(0,240,255,0.5)', 200);
+                spawnShockwave(bird.x, bird.y, '#00f0ff', 200, 4.5);
+                spawnFloatingText(bird.x, bird.y - 32, 'GUARDIAN SHIELD BLOCKED PIPE!', '#00f0ff', 20);
                 updatePowerupHUD();
                 return;
             }
@@ -1997,7 +1998,7 @@
                 const el = document.createElement('div');
                 el.className = 'powerup-pill';
                 el.style.setProperty('--pu-color', '#00f0ff');
-                el.innerHTML = `🛡️ SHIELD (${Math.ceil(shieldActiveTime)}s)`;
+                el.innerHTML = `🛡️ GUARDIAN SHIELD (${Math.ceil(shieldActiveTime)}s)`;
                 hudPowerups.appendChild(el);
             }
             if (multiplierActiveTime > 0) {
@@ -2014,7 +2015,7 @@
             vibrate([15, 25, 20]);
             if (type === 'shield') {
                 shieldActiveTime = 7.5;
-                spawnFloatingText(bird.x, bird.y - 30, 'DATA SHIELD ACTIVE!', '#00f0ff', 18);
+                spawnFloatingText(bird.x, bird.y - 30, 'GUARDIAN SHIELD RECHARGED!', '#00f0ff', 18);
                 spawnShockwave(bird.x, bird.y, '#00f0ff', 150, 3.5);
             } else if (type === 'multiplier') {
                 multiplierActiveTime = 8.0;
@@ -2868,7 +2869,7 @@
             }
             clearTimeout(resetConfirmTimeout);
             resetConfirmArmed = false;
-            resetDataBtn.textContent = 'DATA RESET ✓';
+            resetDataBtn.textContent = 'RESET SAVED DATA';
             saveData = structuredCloneSafe(DEFAULT_SAVE);
             activeDiffKey = saveData.selectedDifficulty;
             persistSave();

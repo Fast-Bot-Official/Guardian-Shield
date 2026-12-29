@@ -1185,6 +1185,7 @@
             <div class="chip-row">
                 <button class="chip" id="menuSfxChip">🔊 SFX: ON</button>
                 <button class="chip" id="menuVibChip">📳 HAPTICS: ON</button>
+                <button class="chip" id="menuBotChip" aria-pressed="false" title="Let the bot fly in any game mode and difficulty">🤖 BOT: OFF</button>
             </div>
 
             <div class="btn-stack">
@@ -1474,6 +1475,7 @@
             unlockedMilestones: [],
             sfx: true,
             haptics: true,
+            botMode: false,
             musicVolume: 0.8,
             sfxVolume: 0.9
         };
@@ -1513,6 +1515,7 @@
                     unlockedMilestones: Array.isArray(parsed.unlockedMilestones) ? parsed.unlockedMilestones : [],
                     sfx: parsed.sfx !== false,
                     haptics: parsed.haptics !== false,
+                    botMode: parsed.botMode === true,
                     musicVolume: typeof parsed.musicVolume === 'number' ? parsed.musicVolume : 0.8,
                     sfxVolume: typeof parsed.sfxVolume === 'number' ? parsed.sfxVolume : 0.9
                 };
@@ -1740,6 +1743,7 @@
 
         const menuSfxChip = document.getElementById('menuSfxChip');
         const menuVibChip = document.getElementById('menuVibChip');
+        const menuBotChip = document.getElementById('menuBotChip');
         const pauseSfxChip = document.getElementById('pauseSfxChip');
         const pauseVibChip = document.getElementById('pauseVibChip');
 
@@ -2002,6 +2006,9 @@
         function syncToggleUI() {
             const sfxText = saveData.sfx ? '🔊 SFX: ON' : '🔇 SFX: OFF';
             const vibText = saveData.haptics ? '📳 HAPTICS: ON' : '📴 HAPTICS: OFF';
+            menuBotChip.textContent = saveData.botMode ? '🤖 BOT: ON' : '🤖 BOT: OFF';
+            menuBotChip.classList.toggle('off', !saveData.botMode);
+            menuBotChip.setAttribute('aria-pressed', String(saveData.botMode));
             menuSfxChip.textContent = sfxText;
             pauseSfxChip.textContent = sfxText;
             menuSfxChip.classList.toggle('off', !saveData.sfx);
@@ -2621,7 +2628,7 @@
         }
 
         function flap() {
-            if (gameState !== 'PLAYING' || isDying) return;
+            if (gameState !== 'PLAYING' || isDying || saveData.botMode) return;
             ensureAudio();
             bird.velocity = getDiff().lift;
             bird.flapPulse = 1;
@@ -2716,6 +2723,49 @@
                     bobPhase: randVal * Math.PI * 2
                 });
             }
+        }
+
+        function updateBot(dt, activeSpeed, gravity) {
+            if (!saveData.botMode || gameState !== 'PLAYING' || isDying) return;
+
+            const playableBottom = height - groundHeight;
+            const safeTop = bird.radius + 22;
+            const safeBottom = playableBottom - bird.radius - 22;
+            let targetY = (safeTop + safeBottom) * 0.5;
+            let lookahead = 0.45;
+            const hitRadius = bird.radius * 0.78;
+
+            if (activeGameMode === 'arena') {
+                const nextObstacle = obstacles
+                    .filter(obstacle => obstacle.x + obstacle.w >= bird.x - hitRadius)
+                    .reduce((nearest, obstacle) => !nearest || obstacle.x < nearest.x ? obstacle : nearest, null);
+                if (nextObstacle) {
+                    lookahead = Math.max(0.12, (nextObstacle.x - bird.x) / Math.max(activeSpeed, 1));
+                    const clearance = hitRadius + nextObstacle.radius * 0.75 + 20;
+                    const upperTarget = Math.max(safeTop, nextObstacle.y - clearance);
+                    const lowerTarget = Math.min(safeBottom, nextObstacle.y + clearance);
+                    const obstacleLookahead = Math.min(1.2, lookahead);
+                    const expectedY = bird.y + bird.velocity * obstacleLookahead + gravity * obstacleLookahead * obstacleLookahead * 0.5;
+                    targetY = Math.abs(expectedY - upperTarget) <= Math.abs(expectedY - lowerTarget)
+                        ? upperTarget
+                        : lowerTarget;
+                }
+            } else {
+                const nextPipe = pipes
+                    .filter(pipe => pipe.x + pipe.w >= bird.x - hitRadius)
+                    .reduce((nearest, pipe) => !nearest || pipe.x < nearest.x ? pipe : nearest, null);
+                if (nextPipe) {
+                    lookahead = Math.max(0.12, (nextPipe.x - bird.x - hitRadius) / Math.max(activeSpeed, 1));
+                    const pipeLookahead = Math.min(1.2, lookahead);
+                    const futureTop = nextPipe.baseTop + Math.sin((worldTime + pipeLookahead) * nextPipe.moveSpeed + nextPipe.movePhase) * nextPipe.moveAmp;
+                    targetY = futureTop + nextPipe.gap * 0.5;
+                }
+            }
+
+            targetY = Math.max(safeTop, Math.min(safeBottom, targetY));
+            const desiredVelocity = Math.max(-1400, Math.min(1400, (targetY - bird.y) * 8));
+            bird.velocity = desiredVelocity - gravity * dt;
+            if (desiredVelocity < -80) bird.flapPulse = 1;
         }
 
         function updatePowerupHUD() {
@@ -2900,6 +2950,7 @@
                 windPush = (Math.random() - 0.5) * 220;
             }
 
+            updateBot(dt, activeSpeed, envGravityMod);
             bird.velocity += envGravityMod * dt;
             bird.y += (bird.velocity + windPush) * dt;
             bird.wingPhase += dt * (bird.flapPulse > 0.2 ? 24 : 12);
@@ -3739,6 +3790,14 @@
             if (saveData.haptics) vibrate(18);
         }
 
+        menuBotChip.addEventListener('click', () => {
+            saveData.botMode = !saveData.botMode;
+            persistSave();
+            syncToggleUI();
+            sfxClick();
+            vibrate(10);
+        });
+
         menuSfxChip.addEventListener('click', toggleSfx);
         pauseSfxChip.addEventListener('click', toggleSfx);
         hudSoundBtn.addEventListener('click', (e) => {
@@ -3931,7 +3990,7 @@
                 }
             } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
                 e.preventDefault();
-                if (gameState === 'PLAYING') {
+                if (gameState === 'PLAYING' && !saveData.botMode) {
                     bird.velocity += 180;
                 }
             } else if (e.code === 'KeyP' || e.code === 'Escape') {

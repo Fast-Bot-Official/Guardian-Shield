@@ -51,7 +51,7 @@
             inset: 0;
             background:
                 linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.18) 50%),
-                linear-gradient(90deg, rgba(255, 0, 0, 0.015), rgba(0, 255, 0, 0.01), rgba(0, 255, 255, 0.015));
+                linear-gradient(90deg, rgba(255, 0, 0, 0.015), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.015));
             background-size: 100% 3px, 3px 100%;
             pointer-events: none;
             z-index: 90;
@@ -1057,15 +1057,6 @@
         <div id="countdownText">3</div>
     </div>
 
-    <!-- Victory Overlay -->
-    <div id="victoryOverlay" class="overlay hidden">
-        <div class="card">
-            <h2 class="section-title">YOU BEAT THE OBSTACLE ARENA</h2>
-            <p class="subtitle">Mission Accomplished!</p>
-            <button class="btn btn-primary" id="victoryMenuBtn">⌂ MENU</button>
-        </div>
-    </div>
-
     <!-- Main Menu Overlay -->
     <div id="mainMenuOverlay" class="overlay">
         <div class="card">
@@ -1674,9 +1665,6 @@
         const countdownOverlay = document.getElementById('countdownOverlay');
         const countdownText = document.getElementById('countdownText');
 
-        const victoryOverlay = document.getElementById('victoryOverlay');
-        const victoryMenuBtn = document.getElementById('victoryMenuBtn');
-
         const mainMenuOverlay = document.getElementById('mainMenuOverlay');
         const statsOverlay = document.getElementById('statsOverlay');
         const customizerOverlay = document.getElementById('customizerOverlay');
@@ -2042,7 +2030,7 @@
                     persistSave();
                     renderCustomizerUI();
                 });
-                card.appendChild(card);
+                skinGrid.appendChild(card);
             });
 
             trailGrid.innerHTML = '';
@@ -2109,7 +2097,7 @@
         }
 
         function showOnlyOverlay(overlay) {
-            [mainMenuOverlay, statsOverlay, customizerOverlay, pauseOverlay, gameOverOverlay, victoryOverlay].forEach(el => {
+            [mainMenuOverlay, statsOverlay, customizerOverlay, pauseOverlay, gameOverOverlay].forEach(el => {
                 el.classList.toggle('hidden', el !== overlay);
             });
         }
@@ -2451,21 +2439,6 @@
             spawnRealisticCrashDebris(bird.x, bird.y, getDiff().color);
         }
 
-        function triggerArenaVictory() {
-            gameState = 'VICTORY';
-            stopBgm();
-            vibrate([200, 100, 200]);
-            
-            spawnShockwave(bird.x, bird.y, '#00ff9d', 800, 20);
-            spawnBurst(bird.x, bird.y, 200, '#00ff9d', 800, 12);
-            spawnConfetti(200);
-            flashScreen('rgba(0, 255, 157, 0.8)', 2000);
-            addShake(20, 1.0);
-            
-            hudLayer.classList.add('hidden');
-            showOnlyOverlay(victoryOverlay);
-        }
-
         function finalizeGameOver() {
             gameState = 'GAMEOVER';
             isDying = false;
@@ -2700,7 +2673,7 @@
                 }
             }
 
-            if (gameState !== 'PAUSED' && gameState !== 'COUNTDOWN' && gameState !== 'VICTORY') {
+            if (gameState !== 'PAUSED' && gameState !== 'COUNTDOWN') {
                 gridScroll = (gridScroll + activeSpeed * 0.65 * dt) % 44;
 
                 stars.forEach(s => {
@@ -2765,7 +2738,7 @@
                 return;
             }
 
-            if (gameState === 'PAUSED' || gameState === 'VICTORY') return;
+            if (gameState === 'PAUSED') return;
 
             updateFX(dt);
 
@@ -2857,12 +2830,6 @@
 
                         const addPts = multiplierActiveTime > 0 ? 3 : 1;
                         score += addPts;
-                        
-                        if (activeGameMode === 'arena' && score >= 700) {
-                            triggerArenaVictory();
-                            return;
-                        }
-
                         scoreVal.textContent = score;
                         scoreVal.classList.remove('score-pop');
                         void scoreVal.offsetWidth;
@@ -3675,7 +3642,6 @@
             pauseGame();
         });
         resumeBtn.addEventListener('click', beginResume);
-        victoryMenuBtn.addEventListener('click', returnToMenu);
         pauseRestartBtn.addEventListener('click', () => {
             if (activeGameMode === 'story') {
                 startCutscene(activeStoryLevelNum, false);

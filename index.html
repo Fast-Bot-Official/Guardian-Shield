@@ -271,6 +271,47 @@
             text-shadow: 0 0 18px rgba(244, 238, 0, 0.35);
         }
 
+        #arenaVictoryBanner {
+            position: fixed;
+            inset: 0;
+            z-index: 26;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 24px;
+            background: radial-gradient(ellipse at center, rgba(0, 240, 255, 0.18), rgba(4, 4, 16, 0.2) 58%, transparent 78%);
+            color: #fff;
+            text-align: center;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.72);
+        }
+
+        #arenaVictoryBanner.show {
+            animation: arenaVictoryReveal 3.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        #arenaVictoryBanner .victory-tag {
+            color: var(--neon-yellow);
+            font-size: clamp(0.72rem, 2.5vw, 1rem);
+            font-weight: 900;
+            letter-spacing: clamp(3px, 1vw, 8px);
+            text-shadow: 0 0 18px rgba(244, 238, 0, 0.9);
+        }
+
+        #arenaVictoryBanner .victory-title {
+            max-width: 100%;
+            font-size: clamp(1.8rem, 7vw, 4.4rem);
+            font-weight: 1000;
+            line-height: 1.08;
+            letter-spacing: clamp(0px, 0.7vw, 5px);
+            color: #fff;
+            text-shadow: 0 0 12px #00f0ff, 0 0 34px #00f0ff, 0 0 64px #ff007f;
+            animation: victoryTextPulse 0.9s ease-in-out infinite alternate;
+        }
+
         /* Next milestone progress bar (bottom HUD while playing) */
         .milestone-meter {
             align-self: center;
@@ -962,6 +1003,17 @@
             }
         }
 
+        @keyframes arenaVictoryReveal {
+            0% { opacity: 0; transform: scale(0.72); }
+            12%, 78% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.08); }
+        }
+
+        @keyframes victoryTextPulse {
+            from { filter: brightness(0.88); }
+            to { filter: brightness(1.4); }
+        }
+
         @keyframes gradientFlow {
             to { background-position: 250% center; }
         }
@@ -1050,6 +1102,11 @@
     <div id="milestoneBanner">
         <div class="ms-tag" id="msTag">MILESTONE REACHED</div>
         <div class="ms-title" id="msTitle">5 PTS — IGNITION!</div>
+    </div>
+
+    <div id="arenaVictoryBanner" class="hidden" role="status" aria-live="assertive" aria-hidden="true">
+        <div class="victory-tag">OBSTACLE ARENA COMPLETE</div>
+        <div class="victory-title">You beat the obstacle arena</div>
     </div>
 
     <!-- Resume Countdown -->
@@ -1253,7 +1310,7 @@
     <div id="gameOverOverlay" class="overlay hidden">
         <div class="card">
             <div id="newBestPill" class="new-best-pill hidden">★ NEW HIGH SCORE ★</div>
-            <h2 class="section-title" style="color:var(--neon-pink);">SYSTEM CRASH</h2>
+            <h2 class="section-title" id="gameOverTitle" style="color:var(--neon-pink);">SYSTEM CRASH</h2>
             <p class="subtitle" id="gameOverSubtitle">Firewall impact detected.</p>
 
             <div class="stat-grid">
@@ -1712,7 +1769,9 @@
         const goStatsBtn = document.getElementById('goStatsBtn');
         const goMenuBtn = document.getElementById('goMenuBtn');
         const newBestPill = document.getElementById('newBestPill');
+        const gameOverTitle = document.getElementById('gameOverTitle');
         const gameOverSubtitle = document.getElementById('gameOverSubtitle');
+        const arenaVictoryBanner = document.getElementById('arenaVictoryBanner');
         const goScoreEl = document.getElementById('goScore');
         const goBestEl = document.getElementById('goBest');
         const goBestLabel = document.getElementById('goBestLabel');
@@ -1813,9 +1872,12 @@
         // ============================================================
         // GAME STATE & FEATURE SYSTEMS
         // ============================================================
+        const ARENA_VICTORY_SCORE = 700;
         let gameState = 'MENU';
         let statsReturnTo = 'MENU';
         let score = 0;
+        let isArenaVictory = false;
+        let arenaVictoryTimer = 0;
         let currentBestAtStart = 0;
         let beatBestTriggered = false;
         let activeDiffKey = saveData.selectedDifficulty;
@@ -2227,6 +2289,58 @@
             vibrate([18, 22, 28]);
         }
 
+        function triggerArenaVictory() {
+            if (gameState !== 'PLAYING' || activeGameMode !== 'arena' || isArenaVictory) return;
+
+            isArenaVictory = true;
+            arenaVictoryTimer = 3.4;
+            gameState = 'ARENA_VICTORY';
+            stopBgm();
+            hudLayer.classList.add('hidden');
+            countdownOverlay.classList.add('hidden');
+            milestoneBanner.classList.remove('show');
+            arenaVictoryBanner.classList.remove('hidden');
+            arenaVictoryBanner.removeAttribute('aria-hidden');
+            arenaVictoryBanner.classList.remove('show');
+            void arenaVictoryBanner.offsetWidth;
+            arenaVictoryBanner.classList.add('show');
+
+            const colors = ['#00f0ff', '#ff007f', '#f4ee00', '#00ff9d', '#a855f7', '#ff8a00'];
+            spawnShockwave(bird.x, bird.y, '#ffffff', Math.max(width, height) * 0.9, 8);
+            spawnShockwave(bird.x, bird.y, '#00f0ff', Math.max(width, height) * 0.72, 5);
+            spawnBurst(bird.x, bird.y, 52, '#ffffff', 430, 7);
+            spawnBurst(bird.x, bird.y, 36, '#00f0ff', 340, 5);
+            spawnRealisticCrashDebris(bird.x, bird.y, getDiff().color);
+
+            obstacles.forEach((obs, index) => {
+                const color = colors[index % colors.length];
+                spawnShockwave(obs.x, obs.y, color, 180 + Math.random() * 100, 4);
+                spawnBurst(obs.x, obs.y, 20, color, 280 + Math.random() * 120, 5);
+            });
+
+            const arenaHeight = height - groundHeight;
+            for (let column = 0; column < 4; column++) {
+                for (let row = 0; row < 3; row++) {
+                    const x = width * (column + 0.5) / 4;
+                    const y = arenaHeight * (row + 0.5) / 3;
+                    const color = colors[(column + row) % colors.length];
+                    spawnShockwave(x, y, color, 150 + Math.random() * 80, 3);
+                    spawnBurst(x, y, 14, color, 210 + Math.random() * 100, 4);
+                }
+            }
+
+            spawnConfetti(120);
+            addShake(24, 0.85);
+            flashScreen('rgba(255,255,255,0.72)', 520);
+            sfxMilestone();
+            vibrate([40, 35, 70, 35, 100]);
+
+            obstacles = [];
+            powerups = [];
+            pipes = [];
+            bird.trail = [];
+        }
+
         // ============================================================
         // CUTSCENE SYSTEM (ACTUAL CYBER BIRD ANIMATED ACTIONS)
         // ============================================================
@@ -2334,6 +2448,8 @@
             floatingTexts = [];
             confetti = [];
             score = 0;
+            isArenaVictory = false;
+            arenaVictoryTimer = 0;
             beatBestTriggered = false;
             const activeBestMap = getCurrentBestScoresMap();
             currentBestAtStart = activeBestMap[activeDiffKey] || 0;
@@ -2347,6 +2463,9 @@
             syncMilestoneMeter();
             updatePowerupHUD();
             applyDifficultyTheme();
+            arenaVictoryBanner.classList.remove('show');
+            arenaVictoryBanner.classList.add('hidden');
+            arenaVictoryBanner.setAttribute('aria-hidden', 'true');
             hudLayer.classList.remove('hidden');
             countdownOverlay.classList.add('hidden');
             milestoneBanner.classList.remove('show');
@@ -2404,7 +2523,12 @@
             bird.rotation = 0;
             countdownOverlay.classList.add('hidden');
             milestoneBanner.classList.remove('show');
+            arenaVictoryBanner.classList.remove('show');
+            arenaVictoryBanner.classList.add('hidden');
+            arenaVictoryBanner.setAttribute('aria-hidden', 'true');
             hudLayer.classList.add('hidden');
+            isArenaVictory = false;
+            arenaVictoryTimer = 0;
             syncMenuScores();
             syncToggleUI();
             showOnlyOverlay(mainMenuOverlay);
@@ -2475,9 +2599,13 @@
 
             const nextMs = getNextMilestone(score);
             newBestPill.classList.toggle('hidden', !isNewBest || isDailyRun);
+            gameOverTitle.textContent = isArenaVictory ? 'ARENA CLEARED' : 'SYSTEM CRASH';
+            gameOverTitle.style.color = isArenaVictory ? 'var(--neon-green)' : 'var(--neon-pink)';
             gameOverSubtitle.textContent = isDailyRun
                 ? `Daily Seed #${currentDailySeed} Run Completed with score ${score}!`
-                : (isNewBest ? `Outstanding flight! You shattered your record.` : `Firewall impact detected. Stay sharp and reboot!`);
+                : (isArenaVictory
+                    ? 'You beat the obstacle arena!'
+                    : (isNewBest ? 'Outstanding flight! You shattered your record.' : 'Firewall impact detected. Stay sharp and reboot!'));
             goScoreEl.textContent = score;
             goBestEl.textContent = isDailyRun ? currentDailySeed : activeBestMap[activeDiffKey];
             goBestLabel.textContent = isDailyRun ? 'Daily Seed #ID' : `${activeGameMode === 'arena' ? 'Arena ' : ''}${getDiff().label} Best`;
@@ -2485,6 +2613,9 @@
             goDiffEl.style.color = getDiff().color;
             goNextMsEl.textContent = `${nextMs.icon} ${nextMs.score}`;
 
+            arenaVictoryBanner.classList.remove('show');
+            arenaVictoryBanner.classList.add('hidden');
+            arenaVictoryBanner.setAttribute('aria-hidden', 'true');
             syncMenuScores();
             showOnlyOverlay(gameOverOverlay);
         }
@@ -2742,6 +2873,12 @@
 
             updateFX(dt);
 
+            if (gameState === 'ARENA_VICTORY') {
+                arenaVictoryTimer -= dt;
+                if (arenaVictoryTimer <= 0) finalizeGameOver();
+                return;
+            }
+
             if (gameState === 'GAMEOVER') return;
 
             if (isDying) {
@@ -2856,6 +2993,10 @@
                         }
 
                         syncMilestoneMeter();
+                        if (score >= ARENA_VICTORY_SCORE) {
+                            triggerArenaVictory();
+                            return;
+                        }
                     }
 
                     if (obs.x + obs.w < -60) {
@@ -3162,7 +3303,7 @@
                 ctx.globalAlpha = 1;
             }
 
-            if (!isDying || gameState === 'MENU') {
+            if ((!isDying || gameState === 'MENU') && gameState !== 'ARENA_VICTORY') {
                 drawBird(diff);
             }
 
